@@ -12,16 +12,34 @@
 # and then CROSS-CHECKS this file for the paths it covers. A disagreement between the two
 # is a failure in its own right — which of them records the bytes on disk cannot be decided
 # from inside the archive, and an archive that agrees only with itself has established
-# nothing. That second, independent location is the whole reason this file is shipped.
+# nothing. That second, independent location is the whole reason this file is shipped. So
+# is a required file below that the data root lacks, even when the archive's own record does
+# not list it: an archive's record describes its own version, not the one this code reads.
 #
 # The two section comments below are EXACT markers, not prose to be read for its sense. A
 # manifest assembled with the archive must copy them verbatim; an unrecognised "# ---"
 # comment makes verify_data.jl refuse to read the file rather than guess, because guessing
 # is how a required file silently becomes an optional one.
 #
-# WHAT THE PUBLISHED ARCHIVE CARRIES. The archive published so far is the habitat route's
-# inputs and the figure's summary tables — the `habitat/` and `figure/` trees. Those are
-# the required entries below, and a data root unpacked from it satisfies every one of them.
+# WHAT THE PUBLISHED ARCHIVE CARRIES. The version of the archive this code reads holds the
+# habitat route's inputs (the `habitat/` tree) and the environment analysis built on them:
+# the candidate sequences and carrier calls of the uniform scan (`scan/`), the lineage of
+# every pool taxon (`lineage/`), the Aquatic split (`split/`), the taxonomy models
+# (`model/`), the results table (`results/`) and the figure table (`figure/`). Those are the
+# required entries below, and a data root unpacked from it satisfies every one of them. The
+# first version of the archive held only the `habitat/` tree and three summary tables that
+# no step of this release reads; a data root unpacked from it fails here on the trees it
+# lacks.
+#
+# Three kinds of file in the archive have no line here. Two record a run rather than a
+# result: the uniform scan's run record (scan/uniform_scan_record.txt), which names the
+# anchors that ran, the HMMER version and where the reference pair came from, and the GLMM's
+# per-setting parts (model/<rule>/parts/), which carry each fit's run time. The third,
+# results/inputs_sha256.txt, lists the digests of the results table's inputs, every one of
+# which has a line here. The archive's own MANIFEST.sha256 records all three. Each
+# model/<rule>/glmm.csv merges the parts, run times included, and has a line here as the
+# record of the fits the analysis reports: a fit run again can match it in every column but
+# the run time, as a refit of the primary rule's Cold part did.
 #
 # The habitat relation cache's stored response bodies ARE in that archive, one JSON file
 # per taxon, and so is the ontology path cache beside them. The bodies are not enumerated
@@ -30,10 +48,10 @@
 # than a copy of the first. The cache's own manifest.csv and the path cache both have a
 # digest here.
 #
-# WHAT IS NOT IN IT YET. The `census/`, `criteria/`, `determinant/` and `structures/`
-# trees, and three of step 2's working files, are not in the published archive. Several of
-# them are results of the analysis this software was written for, so they are released with
-# the accompanying publication. Their digests are kept below, under `optional`, so that the
+# WHAT IS NOT IN IT YET. The `census/`, `determinant/` and `structures/` trees, and two of
+# step 2's records, are not in the published archive. Several of them are results
+# of the analysis this software was written for, so they are released with the
+# accompanying publication. Their digests are kept below, under `optional`, so that the
 # record exists before the files do and a reader who obtains them later can check them; a
 # data root without them is not a failure. `src/ModuleDataInputs.jl` marks those inputs
 # `:unreleased`, which is why verify_data.jl does not require them.
@@ -43,21 +61,17 @@
 # sources, so a reader regenerates or re-fetches them (docs/DATA.md says how). The digests
 # are of the files the analysis actually read, so a regeneration or a download can be
 # compared against them; a mismatch on a re-fetched public file is information about drift
-# in that source, not necessarily an error.
-#
-# The anchor targets step 4 checks its grid against, and the two files they were transcribed
-# from, are not here because they are not in the archive: they are tracked in this
-# repository under dat/criteria/, and step 4 checks the two sources against the digests the
-# targets file declares.
+# in that source, not necessarily an error. scripts/lineage.py reads the taxonomy dump's
+# four digests from this file, and scripts/uniform_scan.py the digest of refs.fasta, each
+# by its path.
 #
 # Nothing in this file is a measurement: it is file names and one-way digests.
 # --- deposit: every one of these must be present in a complete data root ---
-568068764f82c94fe3d14a748845ec4a710f8e8c3c227a8c2a25ad701e3e1539  figure/prevalence.csv
-a2bdafef86a4633f991af136804d11aee6a2f9cbecca786740604aa95b631191  figure/prevalence_phylum_average.csv
-2a774cb73885a2998ba22495e450cf717d12b2ce648721bb4413c791ab53b93f  figure/thermal_options.csv
+b8e72648a611bfae9666ce0c2ccf6d0980a21cf115b83540bcbc6961144bc9ae  figure/share_by_setting.csv
 7be565ffa716c9b0c3d7a294c40a07c019ad29f83abb53c992d09a44ece9fede  habitat/background_pqq_scan.csv
 805a6d4036c3c733dbd8ee02ef44678f411d4d74fa6727e2be8a2f37329bb244  habitat/background_scan/acceptance.tsv
 0e1634eb25e9653101c32895e4a8870aa6934004b34b8ae11f215e9c80691493  habitat/background_scan/recall.txt
+4d40d4d77016f8682bcdc7035f9f9927c89b7d35621f68d74379b0db9830548f  habitat/background_scan/refs.fasta
 90d339a3e59e824ad6f3e9ca91d763bedfc31da6bacec4369e896c919c21bf6e  habitat/background_scan/threshold.txt
 2cfc41071e6870ac43b63e2ce3c5c65b93f2ee1d03ea9b29b808281bd54eb06b  habitat/background_scan/uniprot_release.txt
 fd9d421c59845a0a55e31e6dac77900f94d2df7c0aba36b64076b134b7f0d237  habitat/background_scan/uniprot_release_IPR017512.txt
@@ -67,13 +81,44 @@ fd9d421c59845a0a55e31e6dac77900f94d2df7c0aba36b64076b134b7f0d237  habitat/backgr
 1e25543c419a1d3f49117611d992fff5af7666ccda78173c52ae2403402099e6  habitat/omnicrobe_cache/manifest.csv
 62319cce602b1305168c3eba48be765375b2600eaa182f78defd1bc6b99c075d  habitat/prokaryote_background.csv
 61411f7bd2a87cea02dd701004f5ee7ea4471422cfb0e8e217e0290c3be9939c  habitat/prokaryote_taxa.csv
+26e732b6d5335a260f628820b1df5a4781f0c80375e77107d5818b04837cf92e  lineage/pool_lineage.csv
+06df6d4ad850c79af55f1b6844ca16972b12791a110e9eed0d18011f2c422a9a  model/fixed_effects.csv
+064b787f249109de29bc53bd5fa3206dd95ad340989b98fd2c0125b26dceab75  model/published/analysis_rows.csv
+51bacaf9ece96c34c9f2fe1e5983b9b902bb8de3f11af470c25097416dfc28ab  model/published/glmm.csv
+d6bf3423d9ca2737608c2f8d154d746d0dc710b2fbbbfcf43c3629d8fd55f32b  model/published/heterogeneity.csv
+74c3351e058b19e287a8816bbcfb0f8ff8334a934325a4bb9edcc0c1957af722  model/published/ladder.csv
+dd70136c485beeca3c72bee56a1e826c1103ba55df9a8e16b0fb9c852830220e  model/published/per_phylum.csv
+bd070e3f2f4ed564ca7812a3cb8623f5f361559168aa51ab0b0efa5daf407ab2  model/uniform_any/analysis_rows.csv
+6ee9de111f1edcf43f86483617f28c9cc3a5617d0e28a8501adc29a2d765742a  model/uniform_any/glmm.csv
+24b74b8f8ae13b9af959f1ce01fb7525fe58791583b2372f3a91681b98890b55  model/uniform_any/heterogeneity.csv
+8fad700e59bac0e4d509af638241d59897e8e161552c4000b91387b48614bcc5  model/uniform_any/ladder.csv
+d91337113e34fe82864f1e24991dcf09cb03c7dd5aa61223853b52adbc4dc164  model/uniform_any/per_phylum.csv
+f3cee521541fe51dd20748927d7ee51bd0b98a57d10124fc18ac9d3c31a57e48  model/uniform_family_NC/analysis_rows.csv
+6fd82544e9d3917ff45951f1d75ef1d43aec44196d7e422381cf737017110404  model/uniform_family_NC/glmm.csv
+a36352db0c55ebd3b2bc7e1191572889214014ef39dbd81be6e059abbc9d387a  model/uniform_family_NC/heterogeneity.csv
+58c8ae1d41af2603fabb2354c7b27e93924753052940363d86c643f002e131d8  model/uniform_family_NC/ladder.csv
+1636692aa57e09f5672537dfb0df9c8bbf61c7895f67d0748fa4b0953fe9d028  model/uniform_family_NC/per_phylum.csv
+4e2f1e6935b68d4a905e3912dd20b2ea67f4ba79192965f9c6e2d62fac585aa5  model/uniform_family_TC/analysis_rows.csv
+0cd672b8fefc059a9a54d1ea71fc15ba05495e3f2607e09f07539864d926218e  model/uniform_family_TC/glmm.csv
+7ba45ab3398056b137a73fc8be6b0e068bc8f4fa22a37a38734c0adb6697f77f  model/uniform_family_TC/heterogeneity.csv
+0def5ca22f49a93414a52b715f92d9cc97f46315309bd7f59d18cabcec25d360  model/uniform_family_TC/ladder.csv
+7f2b9a393f7ee3d73bfb8408a4bbb45a2bacff2f2307bd93a4270721a20bc4c7  model/uniform_family_TC/per_phylum.csv
+aaea5d41af8b6fec0def86ae8d3c67d721b287f00e4275de41947555dd2879d9  results/bootstrap_seeds.csv
+1d441d270cf6a557cae000eda809348607171d1d538e732f2d1e46b8aa42c5ef  results/results_table.csv
+067d42a4717c89797fd038e5880b20ef3ccff6df6bb8c03ab5ac0f19bf56f603  scan/pool_candidates.fasta
+9d0ac5d0ed0aad2d50de16dc2b31bc1462da5af334f99b33ac16bf9724f3a811  scan/pool_candidates.tsv
+95676205355fa1af245d03bf64074870c971860ac1fcc94f8f47adf4d18477a3  scan/uniform_scan_hits.csv
+3edf8bf92bde08f8b0f5fa2fcb909a79a92832b1205f5486e69fb7503289ff8d  scan/uniform_scan_taxa.csv
+d3b456405acb1b872e8c5c3d639573f0d2c8673b99d8d72fa0d6d0b4d91d7df4  split/hypersaline_flag_terms.csv
+5a40d6f87e7b705faf172653bd36294547dd3c57b08ec00b0f40ebfe7511ac4b  split/split_rows.csv
+4895ea5e151473db9ef0f0d6c55415f2f85bebd072892380bfa712fd848869cb  split/taxon_split.csv
+9bfa704a37f88634f477ab377fb4ceccf7a71411156143b6325859ad53a1609e  split/term_classes.csv
 
 # --- optional: checked only if present -------------------------------------------
 a37b6e1b5ea8f839f551f7a5d56408cc8b37beec090347a18d608ece5144707e  census/clusters.uc
 74522c860f8a3700c45df39ab3440f130e25ebf75de577f05c5acdf3b64075ae  census/clusters_50.uc
 70ed18adc8cdbebdf6ba14479e728239ae1676433a5f83988721b25041299894  census/final_deduplicated_data.csv
 110fc4bb0a49c42e3e20889b2500ca4af2ff7bfaffba0d23d437b11fdd1ea355  census/firstTry.fa
-58a9af6156dd21682b7104320adc1082073f41f26cfea205a1ad6875883fbd9a  criteria/category_selection.csv
 708948b013097f880efee97076a1c46acfa94be0430dced8dabde776f17a56f8  derived/aligned_to_model.afa
 5c1a445354809ea64341228a9649b791c4cd2c07690011b86bacb5b00adefb05  derived/structures/crystals/1g72.pdb
 385cf656e0f99409012463aeb2d77196cc45e99fc5baaa3347705e29a52a9217  derived/structures/crystals/1h4i.pdb
@@ -94,4 +139,3 @@ ac1f70a27251aca5271fb990319c6c7f32672b799c278266430bba0710e643a0  derived/taxdum
 6f26f853054cc0612fe49f0a02a2ced294b50f73a4121d4ebff9de2d4698c5d1  determinant/pocket_labels_real.csv
 14c439743910afb940f95fb7ec33b919c4952318e7b50dcb39192371bdbe781e  habitat/background_scan/calibration_scores.csv
 af59856ee65280099cad6e66de5d6b1652c744fe7d67d0eeb28a7058db3af558  habitat/background_scan/recall_proteomes.fasta.manifest
-4d40d4d77016f8682bcdc7035f9f9927c89b7d35621f68d74379b0db9830548f  habitat/background_scan/refs.fasta

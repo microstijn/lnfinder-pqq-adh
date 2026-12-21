@@ -48,7 +48,7 @@ step that owns them.
 """
 const OTHER_VARS = (
     ("LNFINDER_CENSUS_OUT", "the directory a census run writes its table and manifest into"),
-    ("LNFINDER_FIGDIR",     "the figure directory of habitat steps 4 and 5"),
+    ("LNFINDER_FIGDIR",     "the directory habitat step 9 (scripts/share_figure.jl) draws the panel into"),
     ("LNFINDER_RELATION_SEED",
      "a semicolon-separated list of directories of already-fetched <taxid>.json bodies, " *
      "used to prime step 1's relation cache without the network"),
@@ -116,8 +116,10 @@ const NO_STAGE = "no stage in this release"
 """
     INPUTS
 
-Every input of every analysis entry point in this repository, and every file the
-archived data set carries. The order is the order docs/DATA.md lists them in.
+Every input the Julia steps of this repository resolve by name, and the `habitat/` files of
+the archived data set. The other steps (`scripts/*.py`, `scripts/lineage_glmm.jl`) resolve
+their paths under the same root by the same layout, which docs/DATA.md gives in full. The
+order is the order docs/DATA.md lists them in.
 """
 const INPUTS = DataInput[
 
@@ -125,47 +127,28 @@ const INPUTS = DataInput[
     DataInput("profile_hmm",
               ("dat", "models", "methanol_dehydrogenase_pqq_xoxF_mxaF.hmm"), :file, :repo, "",
               "the profile HMM the cofactor call is calibrated against",
-              "the census driver, habitat step 2 and control-set validation"),
+              "the census driver, habitat steps 2 and 3, and control-set validation"),
     DataInput("control_set",
               ("dat", "control_set", "known_cofactor_mdhs.tsv"), :file, :repo, "",
               "the curated set of enzymes whose cofactor is known from the literature",
               "control-set validation"),
-    # The anchor targets ship with the code, and so do the two files they were transcribed
-    # from. Step 4 digests a declared source only when it finds it beside the targets file,
-    # and reports a missing one without refusing, so a source that did not travel with the
-    # targets is a check that never runs.
-    DataInput("anchor_targets", ("dat", "criteria", "anchor_targets.csv"), :file, :repo, "",
-              "the transcribed anchor cells, the registered level names and the digests of " *
-              "the two files the cells were transcribed from, which step 4 checks its grid " *
-              "against",
-              "habitat step 4, as --anchor-targets"),
-    DataInput("anchor_source_primary", ("dat", "criteria", "impl_4.csv"), :file, :repo, "",
-              "the independent implementation the registered specification's anchor cells " *
-              "are transcribed from",
-              "habitat step 4, which checks it against the digest anchor_targets.csv declares"),
-    DataInput("anchor_source_variants", ("dat", "criteria", "impl_w1.csv"), :file, :repo, "",
-              "the independent implementation the registered levels' anchor cells are " *
-              "transcribed from",
-              "habitat step 4, which checks it against the digest anchor_targets.csv declares"),
 
     # ---- the habitat route -----------------------------------------------------
     DataInput("census_habitat", ("habitat", "census_habitat_rerun_v2.csv"), :file, :deposit, "",
               "the census table carrying the habitat layer, one row per sequence",
-              "habitat steps 1, 2, 3 and 4"),
+              "habitat steps 1 and 2"),
     DataInput("pool_taxa", ("habitat", "prokaryote_taxa.csv"), :file, :deposit, "",
               "the reference-proteome taxon pool the comparison arm is drawn from",
-              "habitat steps 1 and 2, and step 3 for its provenance when present; " *
-              "written by step 0"),
+              "habitat steps 1, 2, 4, 5 and 8; written by step 0"),
     DataInput("pool_background", ("habitat", "prokaryote_background.csv"), :file, :deposit, "",
               "the habitat annotation of that pool",
-              "habitat step 1, and step 3 for its provenance when present; written by step 0"),
+              "habitat step 1; written by step 0"),
     DataInput("obt_path_cache", ("habitat", "obt_path_cache.csv"),
               :file, :deposit, "",
               "the habitat ontology climb, cached, so the ontology is walked once",
-              "habitat steps 0 and 1"),
+              "habitat steps 0, 1 and 5"),
     DataInput("relation_cache", ("habitat", "omnicrobe_cache"), :dir, :deposit, "",
-              "the directory the stored response bodies and their manifest live in; the archive " *
-              "carries the manifest and not the bodies",
+              "the directory the stored response bodies and their manifest live in",
               "habitat step 1"),
     # The bodies are a separate entry from the directory that holds them, deliberately. A
     # cache miss in step 1 is a live fetch, so what has to hold before an offline run is
@@ -174,49 +157,37 @@ const INPUTS = DataInput[
     DataInput("relation_bodies", ("habitat", "omnicrobe_cache", "relations"),
               :dir, :deposit, "",
               "the stored response bodies themselves, one <taxid>.json per taxon",
-              "habitat step 1"),
+              "habitat steps 1 and 5"),
     DataInput("relation_manifest", ("habitat", "omnicrobe_cache", "manifest.csv"),
               :file, :deposit, "",
               "what that cache holds, where each body came from and when",
-              "habitat steps 1 and 3"),
+              "habitat step 1"),
     DataInput("habitat_calls", ("habitat", "habitat_taxon_calls.csv"), :file, :deposit, "",
               "one habitat call per taxon per rule variant",
-              "habitat steps 3, 4 and 5; written by step 1"),
+              "habitat steps 3, 5 and 6; written by step 1"),
     DataInput("background_scan_dir", ("habitat", "background_scan"), :dir, :deposit, "",
               "the background scan's own records: its threshold, its recall and its acceptance rows",
               "habitat step 3; written by step 2"),
     DataInput("background_scan_table", ("habitat", "background_pqq_scan.csv"),
               :file, :deposit, "",
               "which taxa of the comparison arm carry the enzyme at the calibrated threshold",
-              "habitat steps 3 and 4; written by step 2"),
+              "habitat step 3; written by step 2"),
     DataInput("scan_recall", ("habitat", "background_scan", "recall.txt"), :file, :deposit, "",
               "the measured recall of the scan's prefilter, with the counts it was measured on",
-              "habitat step 3"),
+              "no later step; written by habitat step 2 as its record"),
     DataInput("scan_threshold", ("habitat", "background_scan", "threshold.txt"),
               :file, :deposit, "",
               "the calibrated score threshold and how it was set",
-              "habitat step 3"),
+              "habitat step 3; written by step 2"),
     DataInput("scan_acceptance", ("habitat", "background_scan", "acceptance.tsv"),
               :file, :deposit, "",
               "the scan's acceptance rows, one per check it had to pass",
-              "habitat step 3"),
+              "no later step; written by habitat step 2 as its record"),
     DataInput("uniprot_release", ("habitat", "background_scan", "uniprot_release.txt"),
               :file, :deposit, "",
               "the sequence-database release the comparison arm was built from",
-              "habitat step 3"),
-    DataInput("enrichment_table", ("habitat", "habitat_enrichment.csv"), :file, :run, "",
-              "the estimates, one row per contrast",
-              "habitat step 5; written by step 3"),
-    DataInput("arm_summary", ("habitat", "habitat_arm_summary.csv"), :file, :run, "",
-              "what each arm was made of, and every provenance key the panel echoes",
-              "habitat step 5; written by step 3"),
-
-    # ---- the criteria a run is held to, supplied on the command line ------------
-    DataInput("category_selection", ("criteria", "category_selection.csv"), :file, :unreleased, "",
-              "which category each recorded outcome rule speaks for, which categories the " *
-              "grid counts are exported for, and which phylum the standardisation shares " *
-              "are quoted for, each with a note saying where that selection came from",
-              "habitat steps 3 and 5, as --categories"),
+              "habitat step 3, whose extraction mode checks its downloads against it; " *
+              "written by step 2"),
 
     # ---- the census route ------------------------------------------------------
     DataInput("hits_fasta", ("census", "firstTry.fa"), :file, :unreleased, "",

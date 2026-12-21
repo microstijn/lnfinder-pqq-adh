@@ -1,8 +1,8 @@
 #=
     Offline self-test for src/ModuleDataInputs.jl — the one place this repository says
     where its inputs live. No network and nothing written outside a temporary directory:
-    every root below is an empty `mktempdir` this suite fills itself. The only repository
-    data files it reads are the shipped anchor targets and the two sources they name (6).
+    every root below is an empty `mktempdir` this suite fills itself, and no repository data
+    file is read.
 
     THE FAILURES THIS SUITE EXISTS TO PREVENT.
 
@@ -33,18 +33,10 @@
        their data root from. Every declared input and every declared layout path must
        appear there, or the document describes a layout the code does not use.
 
-    6. A SOURCE CHECK THAT SILENTLY NEVER RUNS. The shipped anchor targets name the two
-       files their cells were transcribed from, by file name and sha256, and step 4 checks
-       a source only when it finds one beside the targets, reporting a missing one without
-       refusing. A clone that lost a source, or a checkout that rewrote a source's line
-       endings, would leave that check not run or failing on a file nobody edited. Every
-       declared source must be a shipped input, registered beside the targets file, whose
-       bytes are the declared digest.
-
     Run:  julia --project=. test/test_data_inputs.jl
 =#
 
-using Test, SHA
+using Test
 
 # Into a module of its own: the aggregate runner includes every suite into one process, and
 # a pipeline script that this registry also reaches brings its own copy of it into Main.
@@ -282,6 +274,36 @@ end
         end
     end
 
+    @testset "the Python steps read LNFINDER_DATA and, in step 4, LNFINDER_TAXDUMP, and no other" begin
+        # docs/DATA.md and docs/REPRODUCING.md say so, and the two scans above read Julia files
+        # only. Every name a Python script under scripts/ reads by name, as os.environ[...],
+        # os.environ.get(...), os.getenv(...) or a mapping passed in place of os.environ, and
+        # every LNFINDER_ name it spells, must be one of the two.
+        allowed = Set(["LNFINDER_DATA", "LNFINDER_TAXDUMP"])
+        access = r"(?:environ|getenv|env\))\s*(?:\.get\(|\[|\()\s*[\"']([A-Z][A-Z0-9_]*)[\"']"
+        seen = Dict{String,Vector{String}}()
+        d = joinpath(DI_REPO, "scripts")
+        pyfiles = filter(f -> endswith(f, ".py"), readdir(d))
+        @test !isempty(pyfiles)
+        for f in pyfiles
+            text = read(joinpath(d, f), String)
+            for m in eachmatch(access, text)
+                push!(get!(seen, m.captures[1], String[]), f)
+            end
+            for m in eachmatch(r"LNFINDER_[A-Z_]+", text)
+                push!(get!(seen, m.match, String[]), f)
+            end
+        end
+        @test haskey(seen, "LNFINDER_DATA")                   # the scan found the reads it should
+        for (v, files) in seen
+            v in allowed ||
+                @error "a Python step reads a variable the documents do not name" variable = v files = files
+            @test v in allowed
+        end
+        # ...and only step 4 reads the taxonomy dump's variable
+        @test unique(get(seen, "LNFINDER_TAXDUMP", String[])) == ["lineage.py"]
+    end
+
     @testset "no second spelling of a shipped input's path" begin
         # The classifier keeps its own fallback path to the profile HMM rather than taking
         # a second copy of the registry into a namespace two suites already share. That is
@@ -295,39 +317,6 @@ end
         parts = filter(p -> !isempty(p) && p != "\"", parts)
         spelled = normpath(joinpath(joinpath(DI_REPO, "src"), parts...))
         @test normpath(spelled) == normpath(DI.input_path("profile_hmm"))
-    end
-
-    @testset "the shipped anchor targets and the sources they name are the same bytes" begin
-        # A 'source' row is `source,<file>,...,<sha256>`; the note between them may carry
-        # commas, so the file name is the second field and the digest the last.
-        targets = DI.input_path("anchor_targets")
-        declared = Dict{String,String}()
-        source_rows = 0
-        for line in eachline(targets)
-            startswith(line, "source,") && (source_rows += 1)
-            m = match(r"^source,([^,]+),.*,([0-9a-f]{64})\s*$", line)
-            m === nothing || (declared[m.captures[1]] = m.captures[2])
-        end
-        @test length(declared) >= 1
-        # Every 'source' row was read, so none escapes the check below by a shape this
-        # pattern does not match.
-        @test length(declared) == source_rows
-        shipped = Dict(basename(DI.layout(i)) => i.name
-                       for i in DI.INPUTS if i.origin === :repo)
-        for (file, digest) in declared
-            haskey(shipped, file) ||
-                @error "a source the anchor targets name is not a shipped input" source = file
-            @test haskey(shipped, file)
-            haskey(shipped, file) || continue
-            # Step 4 looks for a source BESIDE the targets file and nowhere else, so a source
-            # registered in any other directory would be shipped and still never checked.
-            @test dirname(DI.input_path(shipped[file])) == dirname(targets)
-            got = open(io -> bytes2hex(sha256(io)), DI.input_path(shipped[file]))
-            got == digest ||
-                @error("a shipped source is not the bytes the anchor targets name",
-                       source = file, declared = digest, found = got)
-            @test got == digest
-        end
     end
 
     @testset "docs/DATA.md documents every declared input" begin

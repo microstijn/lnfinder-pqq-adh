@@ -1,0 +1,16 @@
+[
+ {
+  "taxid": "104",
+  "obtid": "OBT:000468",
+  "obt_object": {
+   "name": "aquatic environment"
+  }
+ },
+ {
+  "taxid": "104",
+  "obtid": "OBT:009001",
+  "obt_object": {
+   "name": "saline lake"
+  }
+ }
+]

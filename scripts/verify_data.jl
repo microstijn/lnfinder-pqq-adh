@@ -46,7 +46,9 @@ is a failure. docs/DATA.md says which is which and why.
 Two records are consulted. An archive's own MANIFEST.sha256 is the complete copy, so a
 run is checked against it when it is there. Whenever some other record is used, the
 repository's docs/data_manifest.sha256 is also consulted for the paths it covers, and a
-disagreement between the two is itself a failure.
+disagreement between the two is itself a failure. So is a file the repository's record
+requires that the data root lacks and its own record does not list: that is how a root
+unpacked from an earlier version of the archive shows itself.
 """
 
 # ---- command line, before anything is loaded or opened ----------------------------
@@ -218,10 +220,13 @@ function main(opt)
     end
 
     # The second record. Files the first one also listed are compared against the digest
-    # already measured, so nothing is hashed twice; files only it lists are hashed here. An
-    # absent file is not reported again: the question here is only whether the two records
-    # agree about the same bytes.
-    disagree, crosschecked = String[], 0
+    # already measured, so nothing is hashed twice; files only it lists are hashed here. A
+    # file absent from the root that the first record lists is not reported again. One it
+    # does not list, but that this repository's record requires, is: an archive's own record
+    # describes its own version, and cannot say that the code needs a file a later version
+    # added.
+    disagree, crosschecked, unlisted_missing = String[], 0, String[]
+    listed = Set(e.path for e in entries)
     if !isempty(cross)
         cross_entries = try
             read_manifest(cross)
@@ -234,7 +239,10 @@ function main(opt)
             p = joinpath(root, split(e.path, '/')...)
             d = get(seen, e.path, "")
             if isempty(d)
-                isfile(p) || continue
+                if !isfile(p)
+                    e.required && !(e.path in listed) && push!(unlisted_missing, e.path)
+                    continue
+                end
                 d = file_digest(p)
             end
             crosschecked += 1
@@ -267,6 +275,9 @@ function main(opt)
     else
         @printf("%d of those also checked against this repository's own record, %d disagreeing\n",
                 crosschecked, length(disagree))
+        isempty(unlisted_missing) ||
+            @printf("%d required by this repository's record and absent from this data root\n",
+                    length(unlisted_missing))
     end
     if !isempty(bad)
         println("\nDIFFERENT from the recorded bytes:")
@@ -282,6 +293,12 @@ function main(opt)
         for p in absent_required; println("  ", p); end
         println("docs/DATA.md says what each of these is and where it comes from.")
     end
+    if !isempty(unlisted_missing)
+        println("\nMISSING, required by this repository's record and not listed in the data root's own:")
+        for p in unlisted_missing; println("  ", p); end
+        println("The data root may come from an earlier version of the archive; docs/DATA.md",
+                "\nsection 2 says which version this code reads.")
+    end
     if !isempty(absent_optional)
         println("\nAbsent, and not a failure — regenerate or re-fetch these only if you need",
                 "\nthe stage that reads them (docs/DATA.md gives the command for each):")
@@ -295,7 +312,7 @@ function main(opt)
     end
 
     failed = !isempty(bad) || !isempty(disagree) || !isempty(absent_required) ||
-             !isempty(unresolved)
+             !isempty(unlisted_missing) || !isempty(unresolved)
     println(failed ? "\nFAILED" : "\nOK — this data root matches the record.")
     return failed ? 1 : 0
 end

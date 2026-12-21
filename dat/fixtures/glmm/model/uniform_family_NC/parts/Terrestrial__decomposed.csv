@@ -1,0 +1,4 @@
+rule,setting,model,term,or,lo,hi,z,p,n,carriers,exposed,singular,sd_P,sd_C,sd_O,sd_F,sd_G,loglik,fast,status,seconds
+uniform_family_NC,Terrestrial,decomposed,w,1.02,0.7,1.5,0.10185119177385472,0.91,246,119,48,false,1.5,0.0,0.9,0.6,0.4,-102.0,true,ok,14.5
+uniform_family_NC,Terrestrial,decomposed,bg,1.1,0.5,2.4,0.23817751387471733,0.81,246,119,48,false,1.5,0.0,0.9,0.6,0.4,-102.0,true,ok,14.5
+uniform_family_NC,Terrestrial,decomposed,bf,2.5,1.2,5.2,2.44950069402384,0.014,246,119,48,false,1.5,0.0,0.9,0.6,0.4,-102.0,true,ok,14.5

@@ -7,10 +7,11 @@
 # model is never treated as text: it is checked out byte-for-byte as it is stored.
 *.hmm -text
 
-# The anchor targets under dat/criteria/ name the two files their cells were transcribed from
-# by sha256, and step 4 refuses to publish when a source beside them is not those bytes; it
-# also records the targets file's own digest in its provenance. The two sources are stored
-# with CRLF line endings, so normalising them would store other bytes than the ones declared,
-# and every Linux or macOS clone would then fail that check on files nobody edited. None of
-# the three is treated as text: each is stored and checked out byte-for-byte.
-dat/criteria/*.csv -text
+# The figure table and the test fixtures are checked by their bytes. The figure table's
+# SHA-256 is recorded in docs/data_manifest.sha256 and in the note step 9 writes beside the
+# panel, and the GLMM suite compares tables it writes with its fixtures byte for byte. All of
+# them are written with LF line endings, so a checkout that rewrote those to CRLF would fail
+# those checks on Windows on files nobody edited. None of them is treated as text: each is
+# stored and checked out byte-for-byte.
+dat/figure/share_by_setting.csv -text
+dat/fixtures/** -text

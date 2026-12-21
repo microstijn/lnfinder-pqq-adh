@@ -1,0 +1,37 @@
+id,quantity,value,lo,hi,unit_or_scale,interval_method,rule,setting,source_file,definition,lo_mc_lo,lo_mc_hi,hi_mc_lo,hi_mc_hi,excl1_status
+S1.Freshwater.taxa,usable Aquatic taxa assigned Freshwater,14,,,taxa,,,Freshwater,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Marine.taxa,usable Aquatic taxa assigned Marine,21,,,taxa,,,Marine,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.taxa,usable Aquatic taxa assigned Aquatic-unresolved,9,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.tie,tie m = f > 0,8,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.no_marine_or_freshwater_term,m = f = 0,1,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.terms.marine,distinct aquatic terms classified marine,6,,,OBT terms,,,,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.terms.freshwater,distinct aquatic terms classified freshwater,6,,,OBT terms,,,,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.terms.other,distinct aquatic terms classified other,4,,,OBT terms,,,,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Freshwater.flag.Hypersaline,Freshwater taxa with the Hypersaline flag,2,,,taxa,,,Freshwater,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Freshwater.flag.Anoxic,Freshwater taxa with the Anoxic flag,3,,,taxa,,,Freshwater,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Freshwater.flag.Thermal,Freshwater taxa with the Thermal flag,4,,,taxa,,,Freshwater,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Freshwater.flag.Cold,Freshwater taxa with the Cold flag,4,,,taxa,,,Freshwater,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Freshwater.flag.Alkaline,Freshwater taxa with the Alkaline flag,2,,,taxa,,,Freshwater,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Marine.flag.Hypersaline,Marine taxa with the Hypersaline flag,6,,,taxa,,,Marine,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Marine.flag.Anoxic,Marine taxa with the Anoxic flag,3,,,taxa,,,Marine,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Marine.flag.Thermal,Marine taxa with the Thermal flag,7,,,taxa,,,Marine,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Marine.flag.Cold,Marine taxa with the Cold flag,5,,,taxa,,,Marine,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Marine.flag.Alkaline,Marine taxa with the Alkaline flag,1,,,taxa,,,Marine,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.flag.Hypersaline,Aquatic-unresolved taxa with the Hypersaline flag,1,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.flag.Anoxic,Aquatic-unresolved taxa with the Anoxic flag,4,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.flag.Thermal,Aquatic-unresolved taxa with the Thermal flag,3,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.flag.Cold,Aquatic-unresolved taxa with the Cold flag,3,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Aquatic-unresolved.flag.Alkaline,Aquatic-unresolved taxa with the Alkaline flag,2,,,taxa,,,Aquatic-unresolved,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.taxa,usable taxa with the Hypersaline flag,45,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Host-plant,Hypersaline-flagged taxa in group Host-plant,10,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Host-animal,Hypersaline-flagged taxa in group Host-animal,8,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Terrestrial,Hypersaline-flagged taxa in group Terrestrial,8,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Marine,Hypersaline-flagged taxa in group Marine,6,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Other,Hypersaline-flagged taxa in group Other,5,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Anthropogenic,Hypersaline-flagged taxa in group Anthropogenic,3,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Freshwater,Hypersaline-flagged taxa in group Freshwater,2,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.habitat tie,Hypersaline-flagged taxa in group habitat tie,2,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.by_group.Aquatic-unresolved,Hypersaline-flagged taxa in group Aquatic-unresolved,1,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.port_anchor,usable taxa whose ported term count equals the deposit's,256,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.Hypersaline.source.seawater,flagged taxa with a seawater term,7,,,taxa,,,Hypersaline,split/taxon_split.csv,Abstract fixture.,,,,,n/a
+S1.check.truncated_taxa,taxa the 50-term cap truncates,0,,,taxa,,,,split/taxon_split.csv,Abstract fixture.,,,,,n/a

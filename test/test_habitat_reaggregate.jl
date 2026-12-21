@@ -20,8 +20,8 @@
     THE FAILURES THIS SUITE EXISTS TO PREVENT.
 
     1. A FAILED RUN THAT PUBLISHED ANYWAY. The call table this script builds is not an output
-       anybody reads; it is the INPUT of every estimate downstream of it — the arms, the
-       enrichment, the grid, the figure. Built straight over its destination and gated
+       anybody reads; it is the INPUT of every estimate downstream of it — the scan's pool,
+       the Aquatic split, the taxonomy models, the figure. Built straight over its destination and gated
        afterwards, a run whose replication gates FAILED has already replaced that input, and
        the failure message is about a number while the damage is to a file. The staging tests
        below require that a failing gate leaves the previous table byte-unchanged and moves
@@ -44,8 +44,8 @@
        nothing, and the run would end with the same closing sentence as a complete one.
 
     5. A CONFIGURATION SET THAT STOPS BEING ONE-AT-A-TIME. Every config but `legacy`
-       moves exactly one axis off `primary`; that is what lets a downstream sensitivity row
-       attribute a change to the axis that caused it. A second axis moved by accident makes
+       moves exactly one axis off `primary`; that is what lets a difference between two
+       configurations be attributed to the axis that caused it. A second axis moved by accident makes
        every row under that name a two-variable result reported as a one-variable one.
 
     6. A REPRODUCTION ASKED OF THE WRONG CENSUS. The four comparisons against the committed
@@ -63,7 +63,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, ".."))
 using Test, DataFrames, CSV
 
-# The script goes into a module of its own, the way the grid suite includes the grid: the
+# The script goes into a module of its own, as the other script suites do: the
 # aggregate runner includes every suite into one process, and a script's constants must not
 # collide with another suite's.
 module HabitatReagg end

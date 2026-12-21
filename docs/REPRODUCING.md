@@ -7,9 +7,9 @@ Read [`docs/DATA.md`](DATA.md) first if you are building a data root.
 
 ## What is and is not reproducible here
 
-No analysis here runs end to end from a clone alone. Every entry point needs at least one of: a
-large derived input or an earlier stage's output, neither shipped; a criteria file supplied per
-run; an external binary; a live web service.
+No analysis here runs end to end from a clone alone. Every entry point but the figure needs at
+least one of: a large derived input or an earlier stage's output, neither shipped; an external
+binary; a live web service; and step 1 a gate-targets file or an explicit refusal of one.
 
 The missing half is the archived data set: one directory under one environment variable,
 documented file by file in [`docs/DATA.md`](DATA.md). Part of it is published and part is not
@@ -20,9 +20,9 @@ available today.
 
 | what | command |
 |---|---|
-| the test suite | `julia --project=. test/runtests.jl` |
+| the test suites | `julia --project=. test/runtests.jl` and, with the pinned requirements installed, `python -m unittest discover -s test/python` |
 | checking a data root against its recorded checksums | `julia scripts/verify_data.jl` |
-| the environment figure — `julia --project=. scripts/fold_change_figure.jl notitle` | no data set: its three inputs are the tables tracked under `dat/figure/` (`<root>/figure/` at the default root). Writes to `$LNFINDER_FIGDIR`, else beside them. Omit `notitle` for a title; `pooled` or `twophylum` draw the two thermal variants |
+| the environment figure — `julia --project=. scripts/share_figure.jl` | no data set: its one input is the table tracked at `dat/figure/share_by_setting.csv`. `$LNFINDER_FIGDIR` must name an existing directory outside `dat/`; the step refuses otherwise, and writes nowhere else |
 
 `verify_data.jl` needs only Julia, with no instantiated environment. With no data root it lists
 every file that is missing and exits non-zero.
@@ -31,42 +31,62 @@ every file that is missing and exits non-zero.
 
 | what | needs |
 |---|---|
-| the figure's tables — `python scripts/prevalence.py` then `python scripts/prevalence_phylum_average.py` | the data set, for `<root>/habitat/habitat_taxon_calls.csv` and `<root>/habitat/background_pqq_scan.csv`. They rewrite the three tables under `<root>/figure/` byte for byte, bootstrap columns included, so the tracked copies can be checked. Needed only to re-derive, before `fold_change_figure.jl` |
-| habitat step 3 — `scripts/habitat_enrichment.jl` | the data set (steps 1 and 2 are in it), and `--categories` pointed at `criteria/category_selection.csv` in it: required, no default, for the reason below. The two plan bounds it also takes are not in this release; without them a run differs only by twelve provenance keys ([`docs/DATA.md`](DATA.md) §4) |
-| habitat step 4 — `scripts/habitat_sensitivity.jl` | the data set, and `--anchor-targets dat/criteria/anchor_targets.csv`, which ships here. `--anchor-reference` is not needed: its anchor levels are not evaluated (`ANCHOR_LEVELS_RETIRED` in the script) and a path given is recorded unopened. Output goes to `--figdir`, else `$LNFINDER_FIGDIR`, else `figs/` in the clone; set one of the first two and pass step 5 the same directory, as step 5 has no fallback. It includes step 3, so step 3's outputs need not exist |
-| habitat step 5 — `scripts/habitat_figure.jl` | the step-3 and step-4 outputs, a `--figdir` (else `$LNFINDER_FIGDIR`) that already exists, and the same `--categories` file step 3 was given |
+| step 5, the Aquatic split — `python scripts/aquatic_split.py` | the data set, for the habitat calls, the pool, the ontology path cache, the stored relation bodies, the archive's `MANIFEST.sha256` and the two uniform-scan tables. Seconds |
+| step 6, the taxonomy models — `julia --project=scripts/lineage_glmm scripts/lineage_glmm.jl <mode> <jobs>` | its own environment, instantiated once; for `cheap` and `glmm`, the habitat calls, `scan/uniform_scan_taxa.csv` and `lineage/pool_lineage.csv`; for `merge`, the fitted parts under `model/<rule>/parts/`, which the data set carries and without which `merge` refuses. `cheap` and `merge` take seconds; `glmm` fits one GLMM per job, ten minutes to an hour each |
+| step 7, the fixed-effect checks — `python scripts/fixed_effects.py` | `model/uniform_family_TC/analysis_rows.csv` |
+| step 8, the results table — `python scripts/results_tables.py` | `model/`, the two uniform-scan tables, `split/taxon_split.csv` and `split/split_rows.csv`, and the pool. About two minutes. It also rewrites `dat/figure/share_by_setting.csv` in the clone, whatever the data root; `--figure-table <path>` writes it elsewhere |
 
-In order, from the root of the clone, with the data set unpacked at `$LNFINDER_DATA`:
+In order, from the root of the clone, with the data set unpacked at `$LNFINDER_DATA` and the
+Python requirements installed:
 
 ```
-julia --project=. scripts/habitat_enrichment.jl \
-    --categories "$LNFINDER_DATA/criteria/category_selection.csv"
-julia --project=. scripts/habitat_sensitivity.jl --figdir <figure directory> \
-    --anchor-targets dat/criteria/anchor_targets.csv
-julia --project=. scripts/habitat_figure.jl --figdir <figure directory> \
-    --categories "$LNFINDER_DATA/criteria/category_selection.csv"
+python scripts/aquatic_split.py
+julia --project=scripts/lineage_glmm -e 'using Pkg; Pkg.instantiate()'
+julia --project=scripts/lineage_glmm scripts/lineage_glmm.jl cheap uniform_family_TC,uniform_family_NC,uniform_any,published
+julia --project=scripts/lineage_glmm scripts/lineage_glmm.jl merge uniform_family_TC,uniform_family_NC,uniform_any,published
+python scripts/fixed_effects.py
+python scripts/results_tables.py
+LNFINDER_FIGDIR=<figure directory> julia --project=. scripts/share_figure.jl
 ```
 
-Step 3 writes under `habitat/` in the data root, where step 5 reads its rows and arm summary by
-default; none of those is archived.
+Each step writes its tables under the data root, over the archived copies. On a copy of the
+archive, this sequence rewrote `split/`, the `cheap` tables and `glmm.csv` of every rule under
+`model/`, `model/fixed_effects.csv`, `results/results_table.csv` and
+`results/bootstrap_seeds.csv` byte for byte, and left the tracked figure table unchanged. That
+was on one Windows machine: `model/fixed_effects.csv` holds full-precision estimates from
+matrix arithmetic that goes through the BLAS library numpy runs on, so on another build its
+last digits can differ ([`docs/DATA.md`](DATA.md) §2). The `merge` above combines the archived
+fits; nothing in this sequence fits a GLMM.
 
-This has been run end to end offline, in a fresh clone against a copy of the data set, with
-outbound connections blocked and a deliberate fetch confirmed to fail first. All three
-reproduced the recorded outputs value for value (the estimates table, arm summary, grid,
-robustness table and the figure's two companion tables); the panel was byte-identical in PNG and
-SVG, the PDF differing only in the creation date that format embeds. The data set is released
-with the accompanying publication, so a reader can repeat this then. Step 1, in Tier 3, produced
-the call table these three start from; a fresh run of it measures the service again instead of
-reproducing the deposited table.
+To fit the GLMM again rather than merge the archived fits, run the `glmm` mode on a data root
+without the rule's `parts/`, giving it the jobs to fit, then merge. The `glmm` mode reads only
+`habitat/habitat_taxon_calls.csv`, `scan/uniform_scan_taxa.csv` and
+`lineage/pool_lineage.csv`:
+
+```
+julia --project=scripts/lineage_glmm scripts/lineage_glmm.jl glmm uniform_family_TC:Host-animal,uniform_family_TC:Cold
+```
+
+A job whose part exists is skipped, so several processes can share one job list. The archived
+fits cover all ten settings under `uniform_family_TC`, and `Host-plant`, `Terrestrial` and
+`Host-animal` under the other three rules. `merge` takes each term's Benjamini–Hochberg q over
+the parts present, so a merge of fewer settings than the archived table holds gives other q
+values: to compare a refit with the archived `glmm.csv`, put the new parts beside the archived
+parts of the other settings in a scratch root before merging. A fit records its run time, so a
+fit run again cannot match its archived part byte for byte; refitted this way, the primary
+rule's `Cold` part matched its archived part in every other column, and the merge matched the
+archived `glmm.csv` in every column but the run times.
 
 ### Tier 3: clone plus the data set, plus a network or a binary
 
 | what | needs | note |
 |---|---|---|
 | control-set validation — `ValidateClassifier.validate(; control_tsv, hmm, ln_ref_acc, ca_ref_acc, …)` | HMMER `hmmalign` on `PATH`, and network (UniProt, plus NCBI for one row) | the only entry point whose data inputs both ship here, the control set and the profile. No command-line driver: load the file in Julia and call the function. Pass one lanthanide-binding and one calcium-binding row from those whose `role` is `reference` (the recorded run used I0JWN7 and P16027); the harness reports whether the column they calibrate is unique. Outputs go where `work_dir` says, and the recorded run's call for every row ships as `dat/control_set/control_validation_predictions.csv` |
-| step 0, the background pool — `julia --project=. scripts/prokaryote_background.jl` | network (UniProt reference proteomes, then the habitat service per taxon) | slow and resumable. It writes three files step 1 reads: the taxon pool and the background table, which the data set carries, and the ontology path cache, which it does not. No options; `--help` prints what it reads and writes, and any other argument is refused |
-| habitat step 1 — `scripts/habitat_reaggregate.jl` | the data set, which carries the stored OmniCrobe relation responses and the OntoBiotope path cache. Also `--no-gates`, as no gate-targets file is in it, and `--out <path>` pointed **outside the data set**, or the call table overwrites the archived copy | it replays from the stored bodies, so for the taxa the cache covers it needs no network and recomputes the deposited call table from the bytes that table came from; `habitat/omnicrobe_cache/manifest.csv` lists those taxa. Anything outside the cache, a taxon or an ontology term, is fetched live from a re-mined, unversioned service, so those rows are a new measurement. Under `--no-gates` it still makes the gates the method itself fixes (no unresolved ontology path, no failed relation fetch), marks as not checked the gates whose expected values are measurements of the data, declines as not applicable the four gates that re-derive calls the archived census and background tables already carry, and closes by listing what it skipped. [`docs/DATA.md`](DATA.md) §7 has the command and the two files `--out` does not move |
-| habitat step 2 — `scripts/background_pqq_scan.jl` | the data set, HMMER `hmmsearch` and `hmmalign`, and network — on Windows also WSL, since HMMER has no native Windows build | several hundred megabytes of downloads, and its outputs are in the data set, so you need not run it |
+| step 0, the background pool — `julia --project=. scripts/prokaryote_background.jl` | network (UniProt reference proteomes, then the habitat service per taxon) | slow and resumable. It writes three files step 1 reads, the taxon pool, the background table and the ontology path cache, all three in the data set. No options; `--help` prints what it reads and writes, and any other argument is refused |
+| step 1, the habitat calls — `scripts/habitat_reaggregate.jl` | the data set, which carries the stored OmniCrobe relation responses and the OntoBiotope path cache. Also `--no-gates`, as no gate-targets file is in it, and `--out <path>` pointed **outside the data set**, or the call table overwrites the archived copy | it replays from the stored bodies, so for the taxa the cache covers it needs no network and recomputes the deposited call table from the bytes that table came from; `habitat/omnicrobe_cache/manifest.csv` lists those taxa. Anything outside the cache, a taxon or an ontology term, is fetched live from a re-mined, unversioned service, so those rows are a new measurement. Under `--no-gates` it still makes the gates the method itself fixes (no unresolved ontology path, no failed relation fetch), marks as not checked the gates whose expected values are measurements of the data, declines as not applicable the four gates that re-derive calls the archived census and background tables already carry, and closes by listing what it skipped. [`docs/DATA.md`](DATA.md) §7 has the command and the two files `--out` does not move |
+| step 2, the targeted scan — `scripts/background_pqq_scan.jl` | the data set, HMMER `hmmsearch` and `hmmalign`, and network — on Windows also WSL, since HMMER has no native Windows build | several hundred megabytes of downloads, and its outputs are in the data set, so you need not run it |
+| step 3, the uniform scan — `python scripts/uniform_scan.py` | the data set, HMMER `hmmsearch` and `hmmalign` (on Windows through WSL), and the network for the two NCBIfam models, and for the reference pair when `habitat/background_scan/refs.fasta`, which the data set carries, is absent | its two tables are in the data set. They were made with HMMER 3.4 (Aug 2023), and run with that version on a copy of the archive alone it rewrote both byte for byte; its run record names the version `hmmsearch` reports. Two of its four anchors need step 2's working files and are reported as not run without them. `--from-downloads <dir>` rebuilds `scan/pool_candidates.*` from step 2's bulk downloads, which are not archived |
+| step 4, the lineage — `python scripts/lineage.py` | the data set, and an NCBI taxonomy dump ([`docs/DATA.md`](DATA.md) §5) | its table is in the data set. Run on the recorded dump it rewrote the table byte for byte; it refuses another snapshot unless given `--allow-other-dump`, and then writes that snapshot's lineage |
 | the census — `julia --project=. src/scriptLn.jl` | the data set, plus an alignment you regenerate with HMMER and a taxonomy dump you re-fetch (both in [`docs/DATA.md`](DATA.md) §5), plus network, and `$LNFINDER_CENSUS_OUT` naming a directory outside the clone | not offline even with the data set: it resolves accessions against a live service before any other switch applies, so a re-run will not reproduce the census byte for byte. `EXPECTED_CENTROIDS=33428` stops it if the clustering yields another centroid count |
 
 ### Tier 4: not reproducible from this repository, with or without the data set
@@ -80,115 +100,78 @@ reproducing the deposited table.
 
 Every input the analysis reads and this repository does not carry lives under one data root:
 `$LNFINDER_DATA`, or `dat/` in the clone when that is unset. Unpack the archived data set there
-and every path it carries is satisfied, except the criteria files, which are passed on the
-command line (below). [`docs/DATA.md`](DATA.md) §5 has what the data set lacks and what each
-step does without it.
+and every path it carries is satisfied; step 1's gate targets alone are passed on the command
+line (below). [`docs/DATA.md`](DATA.md) §5 has what the data set lacks and what each step does
+without it.
 
 | variable | what it names |
 |---|---|
 | `LNFINDER_DATA` | the data root. One variable moves every input |
 | `LNFINDER_AFA` | the alignment of the search sequences to the profile, if kept outside the root. The one input you regenerate yourself, with one HMMER command |
-| `LNFINDER_TAXDUMP` | an unpacked NCBI taxonomy dump, if kept outside the root; dumps are commonly shared between projects, hence a variable of its own |
+| `LNFINDER_TAXDUMP` | an unpacked NCBI taxonomy dump, if kept outside the root, read by the census driver and step 4; dumps are commonly shared between projects, hence a variable of its own |
 | `LNFINDER_CENSUS_OUT` | where a census run writes. Not an input. Pick a directory **outside** the clone, so a census table and its manifest cannot land among tracked files |
-| `LNFINDER_FIGDIR` | the figure directory for habitat steps 4 and 5. Not an input; `--figdir` overrides it, and step 5 never creates it |
+| `LNFINDER_FIGDIR` | the directory step 9 draws the panel into. Not an input; it has no default, and step 9 neither creates it nor accepts one under `dat/` |
 | `LNFINDER_RELATION_SEED` | semicolon-separated directories of already-fetched habitat response bodies, priming step 1's relation cache so those taxa are read from disk. Bare arguments to step 1 do the same |
 
 Those six are the whole `LNFINDER_*` set. The census driver reads two more without the prefix:
 `RUN_HABITAT` (`false` turns off its habitat layer, its only per-taxon network route besides
 accession resolution) and `EXPECTED_CENTROIDS` (checked against its centroid count). Eight in
-all, declared in `src/ModuleDataInputs.jl`; two tests fail the build on a ninth, one scanning
-for the `LNFINDER_` prefix and one for every environment-variable read by name.
+all, declared in `src/ModuleDataInputs.jl`; two tests fail the build on a ninth in a Julia
+script, one scanning for the `LNFINDER_` prefix and one for every environment-variable read by
+name. The Python steps read `LNFINDER_DATA` and, in step 4, `LNFINDER_TAXDUMP`, and a third
+test fails the build if one reads any other.
 
 A step that cannot find an input it resolved from the root refuses before doing any work, naming
 the input, where in the layout it looked and the variable that moves it (a path you typed is
-reported as you typed it). [`docs/DATA.md`](DATA.md) has what every file is, which stage reads
-it, how to rebuild what the archive does not carry, and which of them are results.
+reported as you typed it). A Julia step says it in these words; [`docs/DATA.md`](DATA.md) has
+what every file is, which stage reads it, how to rebuild what the archive does not carry, and
+which of them are results.
 
 ```
 LnFinder: the required input "census_habitat" is not there.
   what it is:  the census table carrying the habitat layer, one row per sequence
-  read by:     habitat steps 1, 2, 3 and 4
+  read by:     habitat steps 1 and 2
   looked for:  habitat/census_habitat_rerun_v2.csv, under the data root
   data root:   $LNFINDER_DATA when that is set; dat/ in the clone when it is not
   This repository does not carry that file;
   docs/DATA.md says which stage reads it and how to obtain or rebuild it.
 ```
 
-Criteria files are passed on the command line deliberately. `--gate-targets` (step 1) and
-`--anchor-targets` (step 4) name files whose expected values are measurements of the data, so
-the code holds no constant for them; given neither the file nor an explicit refusal
-(`--no-gates`, `--no-anchors`) a step refuses to run instead of skipping the check.
-`--anchor-reference` names an earlier run's rows for step 4's anchor levels, which are not
-evaluated, so it is not required (Tier 2 above).
-
-`--categories`, for steps 3 and 5, has no default for a related reason. Three recorded outcome
-rules speak for one habitat category each, the figure tabulates categories across every
-specification, and both steps quote one phylum's shares; which categories those are was selected
-from this data set's own estimates, with the estimates in hand, so a default in the code would
-publish that choice as the software's own. The external ontology mapping they come from predates
-every estimate; picking names out of it does not. The phylum is the one entry the data fixes, the
-heaviest standardisation stratum: step 5 refuses to assert the identities that tie the quoted
-shares to the standardisation weights unless the run's own heaviest stratum is still that
-phylum, and it is in the file so a reader can derive the key family named after it. The names
-reach the output keys, so a run on other categories emits keys for those. See
-[`docs/DATA.md`](DATA.md) §4.
-
-The data set carries `criteria/category_selection.csv`; the anchor targets at
-`dat/criteria/anchor_targets.csv` ship here with the two tables they were transcribed from.
-Neither carries a gate-targets or anchor-reference file: step 1 runs on the archived census with
-`--no-gates` (Tier 3 above), and step 4 compares no reference row.
-
-### "The registered specification" and "the analysis plan"
-
-Both phrases, used often in the code and `docs/TOOLING.md`, name an external record that this
-release does not carry; there is no plan document here. It is a dated, checksummed set of rules
-mapping each outcome to a colour, a caption phrase and a sentence of the accompanying text,
-timestamped before every output of the re-analysis these steps perform, so the numbers reported
-here did not choose their own wording. It was not written before the data were first looked at,
-and does not claim to have been: it discloses that an earlier run's estimates for the categories
-it names, and that run's sensitivity findings, were already known when it was written, and it
-covers the re-analysis only. `docs/TOOLING.md`, under *"The registered specification" and "the
-analysis plan"*, has the detail.
-
-In the code, it surfaces as the `primary` configuration each script runs under, printed and
-recorded by every script, and as the criteria files, each recording where its values came from:
-the independent implementation and digest a transcribed anchor value came from, a note per gate
-saying where its number came from, and a per-row note that the categories came from the
-analysis's own earlier estimates. The
-bounds the plan fixed are the two `--plan-*` values, which arrive on the command line and are
-not part of this release; step 3's "see THE RECORDED CRITERIA below" points to the section that
-reports them against the measured values ([`docs/DATA.md`](DATA.md) §4).
+Step 1's gate targets are passed on the command line deliberately. `--gate-targets` names a
+file whose expected values are measurements of the data, so the code holds no constant for
+them; given neither the file nor an explicit refusal (`--no-gates`), step 1 refuses to run
+instead of skipping the check. The data set carries no gate-targets file: step 1 runs on the
+archived census with `--no-gates` (Tier 3 above).
 
 ### The archived data set
 
-Part of it is published. The habitat route's inputs and the figure's summary tables are
-deposited and open at [doi:10.5281/zenodo.23667326](https://doi.org/10.5281/zenodo.23667326),
-under CC BY 4.0. The `census/`, `criteria/`, `determinant/` and `structures/` trees are not:
-several of those files are results of the analysis this software was written for, so they are
-released with the accompanying publication and not before. Their layout is fixed and the code
-reads it, and [`docs/data_manifest.sha256`](data_manifest.sha256) already carries a digest for
-every archived file except one named exception, whose reason is in [`docs/DATA.md`](DATA.md) §2.
+Part of it is published. The habitat route's inputs and the environment analysis built on them
+are deposited and open at [doi:10.5281/zenodo.23667326](https://doi.org/10.5281/zenodo.23667326),
+under CC BY 4.0. The `census/`, `determinant/` and `structures/` trees are not: several of
+those files are results of the analysis this software was written for, so they are released
+with the accompanying publication and not before. Their layout is fixed and the code reads it,
+and [`docs/data_manifest.sha256`](data_manifest.sha256) already carries a digest for every
+archived file except the named exceptions, whose reasons are in [`docs/DATA.md`](DATA.md) §2.
 
-Two habitat inputs carry no digest, there or in the archive's own manifest, because they are not
-in the archive: the stored relation responses, one per taxon, and the ontology path cache beside
-them, both third-party content that this project does not redistribute. Recorded in their place
-is the digest of the cache's `manifest.csv`, which says which taxa were fetched, by which route
-and when, and carries none of the responses.
+The stored relation responses, one per taxon, carry no digest in the repository's record: the
+archive's own manifest records every one, and the repository's record digests the cache's
+`manifest.csv` instead, which says which taxa were fetched, by which route and when.
 
 The shipped record is a second, independent one, so a data root can be checked against this
 repository and not only against itself. With both present, `verify_data.jl` checks the
-archive's, then cross-checks this one and fails if they disagree:
+archive's, then cross-checks this one, and fails if they disagree or if the root lacks a file
+this one requires:
 
 ```
 julia scripts/verify_data.jl --root <path>
 ```
 
-When the archive is published, one line of `docs/DATA.md` §2 gains its identifier and
-`CITATION.cff` gains the same one; nothing else about the route changes. Until then, not
-everything the archive would carry can be rebuilt from public databases. `census/firstTry.fa` is
-the sequence set an `hmmsearch` returned from a database that has changed since; the clusterings
-need a proprietary binary that is not redistributed; the habitat relation cache is a frozen
-snapshot of a re-mined service, so a fresh fetch returns different data. That is why the
-snapshot had to be deposited alongside the call table step 1 computed from it (Tier 3 above).
+Not everything the analysis read can be rebuilt from public databases. `census/firstTry.fa` is
+the sequence set an `hmmsearch` returned from a database that has changed since; the
+clusterings need a proprietary binary that is not redistributed; the habitat relation cache is
+a frozen snapshot of a re-mined service, so a fresh fetch returns different data; and the
+uniform scan's candidates came from bulk downloads of one release of the sequence database.
+That is why the snapshot is deposited alongside the call table step 1 computed from it
+(Tier 3 above), and the candidate set alongside the scan that reads it.
 
 ---

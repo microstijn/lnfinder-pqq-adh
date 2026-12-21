@@ -1,0 +1,16 @@
+[
+ {
+  "taxid": "107",
+  "obtid": "OBT:000338",
+  "obt_object": {
+   "name": "marine environment"
+  }
+ },
+ {
+  "taxid": "107",
+  "obtid": "OBT:009011",
+  "obt_object": {
+   "name": "soil"
+  }
+ }
+]

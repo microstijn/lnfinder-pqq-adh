@@ -1,0 +1,13 @@
+taxid,organism,phylum,domain
+106,Fixture 106,Actinomycetota,Bacteria
+101,Fixture 101,Pseudomonadota,Bacteria
+107,Fixture 107,Pseudomonadota,Bacteria
+103,Fixture 103,Pseudomonadota,Bacteria
+102,Fixture 102,Actinomycetota,Bacteria
+105,Fixture 105,Bacillota,Bacteria
+104,Fixture 104,Bacteroidota,Bacteria
+109,Fixture 109,Pseudomonadota,Bacteria
+108,Fixture 108,Pseudomonadota,Bacteria
+110,Fixture 110,Pseudomonadota,Bacteria
+111,Fixture 111,,Bacteria
+112,Fixture 112,Bacillota,Bacteria

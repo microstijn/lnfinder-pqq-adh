@@ -173,7 +173,8 @@ end
 # license, README.md against Readme.md, dat/models against dat/Models.
 const CASE_SCAN_DIRS = (".", "src", "scripts", "test", "docs", "dat",
                         joinpath("dat", "models"), joinpath("dat", "control_set"),
-                        joinpath("dat", "criteria"),
+                        joinpath("dat", "figure"), joinpath("scripts", "lineage_glmm"),
+                        joinpath("test", "python"),
                         joinpath(".github", "workflows"))
 
 # Shipped paths that prose, the ignore rules or a document spell out by name. No `include`
@@ -182,9 +183,7 @@ const PROSE_PATHS = ("dat/models/methanol_dehydrogenase_pqq_xoxF_mxaF.hmm",
                      "dat/models/PROVENANCE.md",
                      "dat/control_set/known_cofactor_mdhs.tsv",
                      "dat/control_set/control_validation_predictions.csv",
-                     "dat/criteria/anchor_targets.csv",
-                     "dat/criteria/impl_4.csv",
-                     "dat/criteria/impl_w1.csv",
+                     "dat/figure/share_by_setting.csv",
                      "docs/TOOLING.md",
                      "docs/ANALYSIS.md",
                      "docs/REPRODUCING.md",
@@ -193,7 +192,7 @@ const PROSE_PATHS = ("dat/models/methanol_dehydrogenase_pqq_xoxF_mxaF.hmm",
                      "scripts/verify_data.jl",
                      "README.md", "LICENSE", "CITATION.cff",
                      ".gitignore", ".gitattributes",
-                     "Project.toml", "Manifest.toml")
+                     "Project.toml", "Manifest.toml", "requirements.txt")
 
 # Prose and CI files that carry commands a reader copies and runs. docs/DATA.md belongs
 # here for the same reason README.md does, and more so: it is the document a reader builds
@@ -247,16 +246,15 @@ end
     end
 
     @testset "the data files the code names are present, case-exactly" begin
-        # Named by src/scriptLn.jl, by the classifier's control-set workflow and, for the
-        # anchor targets and their two sources, by the registry in src/ModuleDataInputs.jl.
-        # All five are inputs this repository ships. test/test_data_inputs.jl asks the
-        # filesystem for the registered ones, and on a case-insensitive volume the filesystem
-        # answers yes for the wrong case, so their spelling is checked here.
+        # Named by src/scriptLn.jl and the registry in src/ModuleDataInputs.jl, by the
+        # classifier's control-set workflow, and, for the figure table, by
+        # scripts/share_figure.jl, which draws from it, and scripts/results_tables.py, which
+        # writes it. All three are files this repository ships. test/test_data_inputs.jl
+        # asks the filesystem for the registered ones, and on a case-insensitive volume the
+        # filesystem answers yes for the wrong case, so their spelling is checked here.
         for rel in ("dat/models/methanol_dehydrogenase_pqq_xoxF_mxaF.hmm",
                     "dat/control_set/known_cofactor_mdhs.tsv",
-                    "dat/criteria/anchor_targets.csv",
-                    "dat/criteria/impl_4.csv",
-                    "dat/criteria/impl_w1.csv")
+                    "dat/figure/share_by_setting.csv")
             @test exists_case_exact(LAYOUT_REPO, rel)
         end
     end

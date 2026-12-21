@@ -177,7 +177,8 @@ n_dup_ids == 0 || error("$(n_dup_ids) duplicated sequence ids in $(paths.afa); t
 
     Dereplicate with USEARCH v11 cluster_fast (Edgar 2010) at 0.90 identity to reduce
     redundancy from near-identical sequences. This does not remove phylogenetic
-    non-independence (handled by phylum standardisation and within-subfamily controls).
+    non-independence: the environment analysis models taxonomy explicitly, phylum to
+    genus (scripts/lineage_glmm.jl).
 =#
 
 if EXPECTED_CENTROIDS === nothing

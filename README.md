@@ -2,8 +2,8 @@
 
 LnFinder finds PQQ-dependent alcohol dehydrogenases in large sequence sets and calls which
 metal each one uses, a lanthanide or calcium, from the residues at one calibrated active-site
-column. It also carries the analysis of where the lanthanide-type carriers live, and the
-figure that reports it.
+column. It also carries the analysis of how often sampled prokaryotes carry the
+lanthanide-type enzyme across habitats, and the figure that reports it.
 
 This is one enzyme family, not lanthanide-binding proteins in general. No LanM, LanD or LanP
 homolog is searched anywhere here.
@@ -27,39 +27,65 @@ adds is the machinery around it.
 The tables this code reads are deposited at Zenodo under CC BY 4.0,
 [doi:10.5281/zenodo.23667326](https://doi.org/10.5281/zenodo.23667326). That archive holds the
 habitat calls, the stored OmniCrobe responses they were aggregated from, the background carrier
-scan with its calibration and recall records, the sampled reference-proteome pool, the census
-table, and the summary tables the figure is drawn from, each with a SHA-256 checksum.
+scan with its calibration and recall records, the sampled reference-proteome pool and the
+census table, and the environment analysis built on them: the candidate sequences and carrier
+calls of the uniform scan, the lineage of every pool taxon, the Aquatic split, the taxonomy
+models, the results table and the figure table, each with a SHA-256 checksum.
 
-Those three summary tables are also tracked here under `dat/figure/`, so the figure renders
-from a clone with the archive absent. Everything upstream of them needs it.
+The figure table is also tracked here, as `dat/figure/share_by_setting.csv`, so the figure
+renders from a clone with the archive absent. Everything upstream of it needs the archive.
 
 ## What you need
 
-Julia 1.12 or newer, which `Project.toml` pins. Python 3.12 or newer for two steps, standard
-library only, no requirements file. HMMER 3 and network access only if you re-run the
-acquisition steps; everything else is offline.
+Julia 1.12 or newer, which `Project.toml` pins; if the `julia` on your path is older, run the
+commands below with a 1.12 installation instead. Python 3.12 with the numpy, pandas and scipy
+versions `requirements.txt` pins, for the Python steps and their tests. HMMER 3 and network
+access only if you re-run the acquisition steps or the uniform scan, and on Windows a WSL
+distribution with HMMER installed inside it, since HMMER has no native Windows build;
+everything else is offline.
 
 ```
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
+python -m pip install -r requirements.txt
 julia --project=. test/runtests.jl
+python -m unittest discover -s test/python
 ```
 
 `Manifest.toml` is committed so `instantiate` reproduces the environment instead of resolving
-a new one. Run the test file directly; `Pkg.test` is not wired up. The suite is offline and
-needs no input the repository does not carry.
+a new one. Run the test file directly; `Pkg.test` is not wired up. Both suites are offline and
+need no input the repository does not carry. The versions in `requirements.txt` are the ones
+the archived tables were computed with: numpy does not promise the same random draws across
+versions, and the bootstrap intervals come from those draws.
+
+The GLMM of the taxonomy models runs in an environment of its own, `scripts/lineage_glmm/`,
+with its own `Manifest.toml`, because MixedModels.jl is not a dependency of the package.
+Step 6 runs in it, so instantiate it once before that step:
+
+```
+julia --project=scripts/lineage_glmm -e 'using Pkg; Pkg.instantiate()'
+```
 
 ## Draw the figure
 
-This needs nothing but a clone. The three tables it reads are tracked under `dat/figure/`.
+This needs nothing but a clone. The table it reads, `dat/figure/share_by_setting.csv`, is
+tracked.
 
 ```
-julia --project=. scripts/fold_change_figure.jl notitle
+mkdir -p <figure directory>
+LNFINDER_FIGDIR=<figure directory> julia --project=. scripts/share_figure.jl
 ```
 
-It writes PDF, SVG and PNG to `$LNFINDER_FIGDIR`, or beside the tables if that is unset. Drop
-`notitle` for the titled version; `pooled` and `twophylum` draw the two thermal variants. The
-PDF is not byte-reproducible, because cairo stamps a timestamp inside a compressed stream, so
-compare the SVG if you need to check a rebuild.
+In PowerShell, set the variable first: `$env:LNFINDER_FIGDIR = "<figure directory>"`, then run
+`julia --project=. scripts/share_figure.jl`.
+
+It writes the panel as `share_figure.pdf`, `share_figure.svg`, `share_figure.300dpi.png` and
+`share_figure.600dpi.png` into `$LNFINDER_FIGDIR`, which has to exist and may not be under
+`dat/`, with two files beside it: `share_figure_values.csv`, every drawn number with the
+results-table row it was copied from, and `share_figure_note.txt`, the font, the size and the
+digests of the input and the outputs. The panel is set in Arial where `C:/Windows/Fonts` holds
+it and in TeX Gyre Heros elsewhere, and the note says which. The PDF is not byte-reproducible,
+because cairo stamps a creation date into it, so compare the SVG or a PNG if you need to check
+a rebuild.
 
 ## Rebuild it from the data
 
@@ -68,29 +94,32 @@ Everything below needs the archived data set under `$LNFINDER_DATA`; see
 running anything. The chain, in order:
 
 ```
-scripts/prokaryote_background.jl        network; draws the reference-proteome pool, fetches habitats
-src/scriptLn.jl                         HMMER; the census and the Asp-x-Asp call
-scripts/habitat_reaggregate.jl          one habitat call per taxon
-scripts/background_pqq_scan.jl          HMMER; carriers the census never saw
-scripts/prevalence.py                   carrier prevalence per setting
-scripts/prevalence_phylum_average.py    the same, each phylum weighted equally
-scripts/fold_change_figure.jl           the figure
+step 0  scripts/prokaryote_background.jl   network; draws the reference-proteome pool, fetches habitats
+census  src/scriptLn.jl                    HMMER; the census and the Asp-x-Asp call
+step 1  scripts/habitat_reaggregate.jl     one habitat call per taxon
+step 2  scripts/background_pqq_scan.jl     HMMER, network; the targeted scan, its threshold and recall
+step 3  scripts/uniform_scan.py            HMMER, network; one carrier call for every pool taxon
+step 4  scripts/lineage.py                 an NCBI taxonomy dump; phylum to genus for every pool taxon
+step 5  scripts/aquatic_split.py           Aquatic split into Freshwater and Marine
+step 6  scripts/lineage_glmm.jl            the taxonomy models, in scripts/lineage_glmm/
+step 7  scripts/fixed_effects.py           fixed-effect checks of the models' between-lineage term
+step 8  scripts/results_tables.py          the results table, the decision, and the figure table
+step 9  scripts/share_figure.jl            the figure
 ```
 
-Two steps take a flag with no default and refuse without it: `habitat_enrichment.jl` needs
-`--categories` pointed at `criteria/category_selection.csv` in the data set, and
-`habitat_sensitivity.jl` needs `--anchor-targets dat/criteria/anchor_targets.csv`, which ships
-here. `habitat_figure.jl` needs both that same `--categories` and a `--figdir` that exists.
-
-The two Python steps stay in Python because their intervals come from a seeded
-`random.Random` stream; reimplementing them elsewhere moves the bounds and so the figure.
+The archive carries the tables steps 0 to 8 wrote, apart from the census driver's own output
+and step 2's bulk downloads, so any step can start from the archived output of the ones
+before it. Steps 5 to 9 are offline and need no external binary; a GLMM fit in step 6 takes
+ten minutes to an hour. [`docs/REPRODUCING.md`](docs/REPRODUCING.md) gives every command and
+says what each step needs.
 
 ## Reading further
 
 [`docs/ANALYSIS.md`](docs/ANALYSIS.md) is the method. [`docs/DATA.md`](docs/DATA.md) is what
 each step reads and where it expects to find it. [`docs/REPRODUCING.md`](docs/REPRODUCING.md)
 says which steps run from what, and where the inputs came from.
-[`docs/TOOLING.md`](docs/TOOLING.md) covers the external binaries and services.
+[`docs/TOOLING.md`](docs/TOOLING.md) covers the procedures, the parameters, and the external
+binaries and services.
 
 ## Licence and attribution
 
@@ -106,6 +135,10 @@ Its source, upstream commit, checksums, citation and licence status are recorded
 [`dat/models/PROVENANCE.md`](dat/models/PROVENANCE.md), together with the checksum you can
 verify against your own checkout.
 
+The uniform scan also reads two NCBIfam profile HMMs, TIGR03075 and TIGR03074. They are not
+redistributed here: the scan downloads them from InterPro when it runs and stops unless each
+has the SHA-256 of the copy the analysis used ([`docs/TOOLING.md`](docs/TOOLING.md) §6.2).
+
 `dat/control_set/known_cofactor_mdhs.tsv` is a compilation of published facts: every row
 carries the citation the claim comes from, and a few rows are adopted from a third party's
 supplementary table and cite it as their source. **That source is named in full in the file's
@@ -117,8 +150,9 @@ If you reuse the table, carry them with it.
 ### Data sources
 
 Nothing in this repository redistributes these; the code reads them, and some test fixtures
-are responses recorded from them (see "Run the tests"; one further fixture is a table recorded
-from a local `hmmsearch` run, and HMMER is a tool rather than a data source, so it appears under
+are responses recorded from them (see [`docs/TOOLING.md`](docs/TOOLING.md) §11; one further
+fixture is a table recorded from a local `hmmsearch` run, and HMMER is a tool rather than a
+data source, so it appears under
 [External tools and services](docs/TOOLING.md#10-external-tools-and-services) instead of in the table below).
 Citing LnFinder does not cite them.
 If you use the data, cite each in its own right — each maintains a current citation on its
@@ -129,9 +163,9 @@ date this file was written.
 |---|---|---|
 | UniProt | <https://rest.uniprot.org/> | sequences, TaxID resolution through UniProtKB and UniParc, reference proteomes, the InterPro-targeted prefilter |
 | OntoBiotope / OmniCrobe | <https://omnicrobe.migale.inrae.fr/> | microbe–habitat relations and the habitat ontology the aggregation climbs |
-| NCBI Taxonomy | <https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/> | the taxonomy dump the census resolves TaxIDs against |
+| NCBI Taxonomy | <https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/> | the taxonomy dump the census resolves TaxIDs against and step 4 reads lineages from |
 | NCBI E-utilities | <https://eutils.ncbi.nlm.nih.gov/> | one control-set sequence whose UniProtKB entry was deleted |
-| InterPro | <https://www.ebi.ac.uk/interpro/> | the two entry accessions that define the step-2 prefilter, named in `docs/TOOLING.md` under *The frame, and the carriers hiding in it* |
+| InterPro | <https://www.ebi.ac.uk/interpro/> | the two entry accessions that define the step-2 prefilter, named in `docs/TOOLING.md` under *Carriers hiding in the frame*, and the two NCBIfam models the uniform scan reads |
 
 ## Citing this work
 

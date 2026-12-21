@@ -1,5 +1,6 @@
 # Continuous integration: instantiate the pinned environment and run the offline test
-# suite on both a case-sensitive and a case-insensitive filesystem.
+# suite on both a case-sensitive and a case-insensitive filesystem, then the Python suite
+# under test/python/ on the pinned requirements.
 #
 # WHY BOTH OPERATING SYSTEMS. Julia resolves `include` through the OS. On Windows and on a
 # default macOS volume, `include("Foo.jl")` will happily open `foo.jl`; on Linux it is a
@@ -8,7 +9,7 @@
 # exactly how a mismatch of that kind can sit in a repository unnoticed. ubuntu-latest is
 # here to see it; windows-latest is here because that is where the code is developed.
 #
-# The suite itself is offline: no network, no HMMER, no external binary, no input the
+# Both suites are offline: no network, no HMMER, no external binary, no input the
 # repository does not carry. So this workflow needs no secrets, no services and no
 # credentials, and it uploads nothing anywhere.
 
@@ -117,14 +118,13 @@ jobs:
           # each operating system. It catches assertions that go missing rather than fail,
           # which is why it stands alongside the greps below and not instead of them.
           #
-          # A full run of this repository's suite reports 6011. That is an observed count,
-          # not a predicted one: both runners reported it, on two separate commits. Nothing
-          # under test/ branches on the operating system and nothing skips on a missing
-          # binary, which is why the two agree. The floor is two below the lower observed
-          # count, and 6330 was wrong here — it was the count of a larger suite, which this
-          # repository does not carry, so every run failed this gate while passing 6011 of
-          # 6011 assertions.
-          PASS_FLOOR: '6009'
+          # A full run of this repository's suite reports 3005. That is an observed count,
+          # not a predicted one, measured on the tree that dropped the enrichment, sensitivity
+          # and fold-change steps and added the taxonomy-model and figure suites. Nothing under
+          # test/ branches on the operating system and nothing skips on a missing binary, so
+          # both runners should report the same count. The floor is two below it, as it was
+          # below the 6011 the earlier, larger suite reported.
+          PASS_FLOOR: '3003'
         run: |
           set -euo pipefail
           status=0
@@ -157,6 +157,52 @@ jobs:
 
           if [ "$status" -ne 0 ]; then
             echo "::error::The test runner exited $status."
+            gate=1
+          fi
+
+          exit "$gate"
+
+      # The Python steps of the analysis pin numpy, pandas and scipy in requirements.txt,
+      # because numpy does not promise the same generator draws across versions, and the
+      # bootstrap intervals come from those draws. They run even when a Julia step failed,
+      # so one red run reports both suites.
+      - name: Set up Python
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the pinned Python requirements
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python -m pip install -r requirements.txt
+
+      - name: Run the Python test suite
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          # unittest exits non-zero on a failed or errored test, but a test module that is
+          # renamed out of discovery's pattern just stops running, so the count is gated as
+          # the Julia one is. A full run reports 101; the floor is two below it.
+          PY_PASS_FLOOR: '99'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          status=0
+          python -m unittest discover -s test/python 2>&1 | tee python-tests.log || status=$?
+
+          gate=0
+          ran=$(grep -E "^Ran [0-9]+ tests? in" python-tests.log | head -n 1 | sed -E 's/^Ran ([0-9]+).*$/\1/' || true)
+          if [ -z "$ran" ]; then
+            echo "::error::No 'Ran N tests' line in the log: the Python suite did not reach its end."
+            gate=1
+          elif [ "$ran" -lt "$PY_PASS_FLOOR" ]; then
+            echo "::error::The Python suite ran $ran tests, below the floor of $PY_PASS_FLOOR."
+            gate=1
+          fi
+
+          if [ "$status" -ne 0 ]; then
+            echo "::error::The Python test runner exited $status."
             gate=1
           fi
 

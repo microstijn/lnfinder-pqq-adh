@@ -1,0 +1,8 @@
+config,taxid,in_census,in_pool,n_ln_seqs,phylum
+primary,11,false,true,0,Pseudomonadota
+primary,12,false,true,0,Pseudomonadota
+primary,13,true,true,2,Actinomycetota
+primary,14,true,true,0,Bacillota
+primary,15,false,false,0,Bacillota
+legacy,11,true,true,5,Pseudomonadota
+primary,16,true,true,0,Bacteroidota

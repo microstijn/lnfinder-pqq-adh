@@ -1,0 +1,7 @@
+analysis,settings,taxa,fixed_effects,terms,n,fe_groups,family_clusters,term,beta,se,se_model,or,lo,hi
+setting frame,Host-animal,informative orders,order,w+bg+bf,200,10,18,bf,-2.3025850929940455,0.8211417920582145,0.8211417920582145,0.1,0.02,0.5
+setting frame,Terrestrial,informative orders,order,w+bg+bf,190,10,18,bf,1.252762968495368,0.6927118133673043,0.6927118133673043,3.5,0.9,13.6
+setting frame,Host-plant,informative orders,order,w+bg+bf,195,10,18,bf,1.0986122886681098,1.0104115228565251,1.0104115228565251,3.0,0.4,21.0
+no habitat ties,Terrestrial+Host-animal,all,phylum,w:Terrestrial+bg:Terrestrial+bf:Terrestrial+w:Host-animal+bg:Host-animal+bf:Host-animal,230,5,20,bf:Terrestrial,1.0296194171811581,0.7846364748029407,0.7846364748029407,2.8,0.6,13.0
+no habitat ties,Terrestrial+Host-animal,all,phylum,w:Terrestrial+bg:Terrestrial+bf:Terrestrial+w:Host-animal+bg:Host-animal+bf:Host-animal,230,5,20,bf:Host-animal,-2.995732273553991,0.8211417920582144,0.8211417920582144,0.05,0.01,0.25
+no habitat ties,Host-plant+Host-animal,all,phylum,w:Host-plant+bg:Host-plant+bf:Host-plant+w:Host-animal+bg:Host-animal+bf:Host-animal,230,5,20,bf:Host-plant,0.7419373447293773,0.7286913791378784,0.7286913791378784,2.1,0.5,8.7

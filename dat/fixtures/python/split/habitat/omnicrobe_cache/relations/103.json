@@ -1,0 +1,23 @@
+[
+ {
+  "taxid": "103",
+  "obtid": "OBT:000338",
+  "obt_object": {
+   "name": "marine environment"
+  }
+ },
+ {
+  "taxid": "103",
+  "obtid": "OBT:002455",
+  "obt_object": {
+   "name": "freshwater"
+  }
+ },
+ {
+  "taxid": "103",
+  "obtid": "OBT:000468",
+  "obt_object": {
+   "name": "aquatic environment"
+  }
+ }
+]

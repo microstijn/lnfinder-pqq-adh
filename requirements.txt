@@ -1,0 +1,7 @@
+# The Python scripts and test/python/ run on Python 3.12 with these versions, the ones the
+# published tables were computed with. numpy does not promise that its generator's draws stay
+# the same from one version to the next, so another numpy may give other bootstrap intervals
+# from the same seeds.
+numpy==2.5.0
+pandas==3.0.3
+scipy==1.18.0

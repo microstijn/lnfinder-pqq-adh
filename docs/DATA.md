@@ -54,12 +54,16 @@ built on them, the `habitat/`, `scan/`, `lineage/`, `split/`, `model/`, `results
 `figure/` trees of §3.
 
 > Data set DOI: [`10.5281/zenodo.23667326`](https://doi.org/10.5281/zenodo.23667326), under
-> CC BY 4.0. That is the concept DOI, so it resolves to whichever version is current.
+> CC BY 4.0. That is the concept DOI, so it resolves to whichever version is current. This
+> code reads the version [`10.5281/zenodo.25497010`](https://doi.org/10.5281/zenodo.25497010),
+> the file `lnfinder-environment-data-v3.zip`.
 
-Unpack that archive at the data root and every required entry of
-[`docs/data_manifest.sha256`](data_manifest.sha256) is satisfied. The first version of the
-archive held only the `habitat/` tree and three summary tables that no step of this release
-reads; this code needs the version that carries the other trees too.
+That zip unpacks to a single folder, `zenodo/`, and that folder is the data root: point
+`$LNFINDER_DATA` at it and every required entry of
+[`docs/data_manifest.sha256`](data_manifest.sha256) is satisfied. The earlier version,
+[`10.5281/zenodo.23667327`](https://doi.org/10.5281/zenodo.23667327), held only the `habitat/`
+tree and three summary tables that no step of this release reads; this code needs the version
+that carries the other trees too.
 
 The `census/`, `determinant/` and `structures/` trees are not in it, nor are two of step 2's
 records that no step reads, `calibration_scores.csv` and `recall_proteomes.fasta.manifest`.

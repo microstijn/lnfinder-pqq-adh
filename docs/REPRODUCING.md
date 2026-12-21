@@ -99,10 +99,10 @@ archived `glmm.csv` in every column but the run times.
 ### Where the inputs come from
 
 Every input the analysis reads and this repository does not carry lives under one data root:
-`$LNFINDER_DATA`, or `dat/` in the clone when that is unset. Unpack the archived data set there
-and every path it carries is satisfied; step 1's gate targets alone are passed on the command
-line (below). [`docs/DATA.md`](DATA.md) §5 has what the data set lacks and what each step does
-without it.
+`$LNFINDER_DATA`, or `dat/` in the clone when that is unset. The archived data set unpacks to a
+single folder, `zenodo/`; point the root at that folder and every path it carries is satisfied.
+Step 1's gate targets alone are passed on the command line (below). [`docs/DATA.md`](DATA.md)
+§5 has what the data set lacks and what each step does without it.
 
 | variable | what it names |
 |---|---|
@@ -147,11 +147,13 @@ archived census with `--no-gates` (Tier 3 above).
 
 Part of it is published. The habitat route's inputs and the environment analysis built on them
 are deposited and open at [doi:10.5281/zenodo.23667326](https://doi.org/10.5281/zenodo.23667326),
-under CC BY 4.0. The `census/`, `determinant/` and `structures/` trees are not: several of
-those files are results of the analysis this software was written for, so they are released
-with the accompanying publication and not before. Their layout is fixed and the code reads it,
-and [`docs/data_manifest.sha256`](data_manifest.sha256) already carries a digest for every
-archived file except the named exceptions, whose reasons are in [`docs/DATA.md`](DATA.md) §2.
+under CC BY 4.0, and this code reads the version
+[doi:10.5281/zenodo.25497010](https://doi.org/10.5281/zenodo.25497010). The `census/`,
+`determinant/` and `structures/` trees are not: several of those files are results of the
+analysis this software was written for, so they are released with the accompanying publication
+and not before. Their layout is fixed and the code reads it, and
+[`docs/data_manifest.sha256`](data_manifest.sha256) already carries a digest for every archived
+file except the named exceptions, whose reasons are in [`docs/DATA.md`](DATA.md) §2.
 
 The stored relation responses, one per taxon, carry no digest in the repository's record: the
 archive's own manifest records every one, and the repository's record digests the cache's

@@ -25,12 +25,13 @@ adds is the machinery around it.
 ## The data
 
 The tables this code reads are deposited at Zenodo under CC BY 4.0,
-[doi:10.5281/zenodo.23667326](https://doi.org/10.5281/zenodo.23667326). That archive holds the
-habitat calls, the stored OmniCrobe responses they were aggregated from, the background carrier
-scan with its calibration and recall records, the sampled reference-proteome pool and the
-census table, and the environment analysis built on them: the candidate sequences and carrier
-calls of the uniform scan, the lineage of every pool taxon, the Aquatic split, the taxonomy
-models, the results table and the figure table, each with a SHA-256 checksum.
+[doi:10.5281/zenodo.23667326](https://doi.org/10.5281/zenodo.23667326), and this code reads the
+version [doi:10.5281/zenodo.25497010](https://doi.org/10.5281/zenodo.25497010). That archive
+holds the habitat calls, the stored OmniCrobe responses they were aggregated from, the
+background carrier scan with its calibration and recall records, the sampled reference-proteome
+pool and the census table, and the environment analysis built on them: the candidate sequences
+and carrier calls of the uniform scan, the lineage of every pool taxon, the Aquatic split, the
+taxonomy models, the results table and the figure table, each with a SHA-256 checksum.
 
 The figure table is also tracked here, as `dat/figure/share_by_setting.csv`, so the figure
 renders from a clone with the archive absent. Everything upstream of it needs the archive.

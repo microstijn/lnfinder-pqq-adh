@@ -1,0 +1,4 @@
+rule	fixture
+threshold_bits	28.1000
+active_site_column	4
+hmm_sha256	not-a-digest

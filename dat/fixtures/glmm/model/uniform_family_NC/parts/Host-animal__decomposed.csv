@@ -1,0 +1,4 @@
+rule,setting,model,term,or,lo,hi,z,p,n,carriers,exposed,singular,sd_P,sd_C,sd_O,sd_F,sd_G,loglik,fast,status,seconds
+uniform_family_NC,Host-animal,decomposed,w,0.95,0.6,1.5,-0.2194347408543187,0.82,254,126,56,true,1.5,0.0,0.9,0.6,0.4,-100.0,true,ok,12.5
+uniform_family_NC,Host-animal,decomposed,bg,0.7,0.3,1.6,-0.8352208911522022,0.4,254,126,56,true,1.5,0.0,0.9,0.6,0.4,-100.0,true,ok,12.5
+uniform_family_NC,Host-animal,decomposed,bf,0.08,0.02,0.32,-3.5709134484009044,0.0004,254,126,56,true,1.5,0.0,0.9,0.6,0.4,-100.0,true,ok,12.5

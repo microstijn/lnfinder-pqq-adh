@@ -1,0 +1,10 @@
+HMMER3/f [fixture]
+NAME  FIXTURE_MODEL
+ACC   FIX0001.1
+DESC  header-only fixture for reading cutoffs; not a usable model
+LENG  10
+ALPH  amino
+GA    480.05 480.05
+TC    480.05 480.05
+NC    249.8 249.8
+//

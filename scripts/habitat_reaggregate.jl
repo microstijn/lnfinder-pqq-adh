@@ -24,8 +24,8 @@
     It writes habitat/habitat_taxon_calls.csv, under the data root: one row per (config, taxid)
     carrying the winner, the raw distinct-term and mention counts per type, the 1/k weights a
     tie was split into, the non-exclusive chemistry flags and the isolation/generic
-    bookkeeping. Everything a downstream sensitivity rule needs is in that row, so no variant
-    of the rule costs a refetch.
+    bookkeeping. Everything a variant of the rule needs is in that row, so no variant costs
+    a refetch.
 
     Configs. `primary` is the rule this release computes with. `legacy` reproduces the rule
     the committed CSVs were computed under and exists only so those CSVs can be re-derived
@@ -275,8 +275,8 @@ using DataFrames, CSV, Printf, Dates, ProgressMeter, SHA
 
 include(joinpath(REPO, "src", "ModuleEnvironmentTools.jl")); using .EnvironmentTools
 
-# One axis moved at a time off `primary`, so a downstream sensitivity row can attribute a
-# change to the axis that caused it. `legacy` moves all four at once on purpose: it is the
+# One axis moved at a time off `primary`, so a difference between two configurations can be
+# attributed to the axis that caused it. `legacy` moves all four at once on purpose: it is the
 # rule the committed CSVs carry, and so the only config they can be compared against.
 const CONFIGS = (
     (name = "primary",      kw = (isolation = :term,  drop_generic = true,
@@ -968,7 +968,7 @@ OPT.out == OUT ||
             OUT)
 
 # ---- 5. replication report --------------------------------------------------------
-# The committed arms, rebuilt exactly as the enrichment script defines them, so the gates
+# The committed arms, rebuilt with the usable-call rule the later steps also apply, so the gates
 # below compare like with like: a usable committed call is a non-empty habitat type that is
 # not an isolation source.
 committed_usable(ty) = !isempty(ty) && !is_isolation_source(ty)
@@ -1129,10 +1129,10 @@ measured_gate("frame, at least one non-isolation term", count(recovered, bg_iso)
 # all never reaches the contrast, so a missing phylum there cannot bias it.
 #
 # A missing phylum is reported here, not gated. This table is the record of what OmniCrobe
-# says and must keep every taxon it answered for, so the rule is enforced where the contrast
-# is built: habitat_enrichment.jl excludes phylum-less taxa at arm assembly and holds that as
-# an error on every assembled arm. A gate here would refuse to publish an honest call table
-# over a downstream policy.
+# says and must keep every taxon it answered for, so the rule is applied where the analysis
+# selects its taxa: a later step counts a taxon as usable only when it has a phylum
+# (load_taxa in scripts/lineage_glmm.jl). A gate here would refuse to publish an honest call
+# table over a downstream policy.
 ln_arm = filter(t -> has_type("primary", t), ln_all)
 bg_arm = filter(t -> has_type("primary", t), frame)
 

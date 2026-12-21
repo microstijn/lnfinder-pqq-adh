@@ -1,0 +1,51 @@
+[
+ {
+  "taxid": "101",
+  "obtid": "OBT:003105",
+  "obt_object": {
+   "name": "marine water"
+  },
+  "obt_forms": [
+   "marine water",
+   "sea water"
+  ]
+ },
+ {
+  "taxid": "101",
+  "obtid": "OBT:003105",
+  "obt_object": {
+   "name": "marine water"
+  }
+ },
+ {
+  "taxid": "101",
+  "obtid": "OBT:000338",
+  "obt_object": {
+   "name": "marine environment"
+  }
+ },
+ {
+  "taxid": "101",
+  "obtid": "OBT:002455",
+  "obt_object": {
+   "name": "freshwater"
+  }
+ },
+ {
+  "taxid": "101",
+  "obtid": "OBT:000061",
+  "obt_object": {
+   "name": "generic term"
+  }
+ },
+ {
+  "taxid": "101",
+  "obt_object": {
+   "name": "no identifier"
+  }
+ },
+ {
+  "taxid": "101",
+  "obtid": "OBT:000338"
+ }
+]

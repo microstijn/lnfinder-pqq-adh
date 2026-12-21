@@ -1,0 +1,13 @@
+config,taxid,in_census,in_pool,phylum,habitat_type,chemistry_flags,chemistry_flag_counts
+primary,101,false,true,Pseudomonadota,Aquatic,Hypersaline,Hypersaline:1
+primary,102,false,true,Actinomycetota,Aquatic,Hypersaline,Hypersaline:2
+primary,103,true,true,Pseudomonadota,Aquatic,Thermal,Thermal:1
+primary,104,false,true,Bacteroidota,Aquatic,Hypersaline,Hypersaline:1
+primary,105,false,true,Bacillota,Host-animal,,
+primary,106,false,true,Actinomycetota,Terrestrial,Hypersaline,Hypersaline:1
+primary,107,false,true,Pseudomonadota,Aquatic|Terrestrial,,
+primary,108,false,true,Pseudomonadota,,,
+primary,109,false,false,Pseudomonadota,Aquatic,,
+primary,110,false,true,Pseudomonadota,Food/substance,,
+primary,111,false,true,,Aquatic,,
+legacy,101,false,true,Pseudomonadota,Terrestrial,,

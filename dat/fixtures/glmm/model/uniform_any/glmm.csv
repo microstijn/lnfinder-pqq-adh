@@ -1,0 +1,10 @@
+rule,setting,model,term,or,lo,hi,z,p,n,carriers,exposed,singular,sd_P,sd_C,sd_O,sd_F,sd_G,loglik,fast,status,seconds,q,q_over
+uniform_any,Host-animal,decomposed,bf,0.08,0.02,0.32,-3.5709134484009044,0.0004,254,144,56,true,1.5,0.0,0.9,0.6,0.4,-100.0,true,ok,12.5,0.0012000000000000001,3
+uniform_any,Host-animal,decomposed,bg,0.7,0.3,1.6,-0.8352208911522022,0.4,254,144,56,true,1.5,0.0,0.9,0.6,0.4,-100.0,true,ok,12.5,0.6000000000000001,3
+uniform_any,Host-animal,decomposed,w,0.95,0.6,1.5,-0.2194347408543187,0.82,254,144,56,true,1.5,0.0,0.9,0.6,0.4,-100.0,true,ok,12.5,0.9899999999999999,3
+uniform_any,Host-plant,decomposed,bf,4.0,1.5,10.7,2.7657945517453384,0.006,253,142,49,false,1.5,0.0,0.9,0.6,0.4,-101.0,true,ok,13.5,0.009000000000000001,3
+uniform_any,Host-plant,decomposed,bg,2.2,1.1,4.4,2.229465938837275,0.025,253,142,49,false,1.5,0.0,0.9,0.6,0.4,-101.0,true,ok,13.5,0.07500000000000001,3
+uniform_any,Host-plant,decomposed,w,1.0,0.7,1.4,0.0,0.99,253,142,49,false,1.5,0.0,0.9,0.6,0.4,-101.0,true,ok,13.5,0.9899999999999999,3
+uniform_any,Terrestrial,decomposed,bf,2.5,1.2,5.2,2.44950069402384,0.014,246,137,48,false,1.5,0.0,0.9,0.6,0.4,-102.0,true,ok,14.5,0.014,3
+uniform_any,Terrestrial,decomposed,bg,1.1,0.5,2.4,0.23817751387471733,0.81,246,137,48,false,1.5,0.0,0.9,0.6,0.4,-102.0,true,ok,14.5,0.81,3
+uniform_any,Terrestrial,decomposed,w,1.02,0.7,1.5,0.10185119177385472,0.91,246,137,48,false,1.5,0.0,0.9,0.6,0.4,-102.0,true,ok,14.5,0.9899999999999999,3

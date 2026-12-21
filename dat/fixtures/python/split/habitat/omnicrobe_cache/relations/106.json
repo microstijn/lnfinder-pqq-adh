@@ -1,0 +1,16 @@
+[
+ {
+  "taxid": "106",
+  "obtid": "OBT:009011",
+  "obt_object": {
+   "name": "soil"
+  }
+ },
+ {
+  "taxid": "106",
+  "obtid": "OBT:009021",
+  "obt_object": {
+   "name": "salt"
+  }
+ }
+]

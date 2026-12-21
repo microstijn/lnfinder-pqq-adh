@@ -1,0 +1,8 @@
+#                                                               --- full sequence ---- --- best 1 domain ---- --- domain number estimation ----
+# target name        accession  query name           accession    E-value  score  bias   E-value  score  bias   exp reg clu  ov env dom rep inc description of target
+#------------------- ---------- -------------------- ---------- --------- ------ ----- --------- ------ -----   --- --- --- --- --- --- --- --- ---------------------
+sp|FX0001|FX0001_FIXT -          fixture_profile      -            1.2e-100  350.5   0.1   1.5e-100  350.2   0.1   1.0   1   0   0   1   1   1   1 Fixture protein 1
+sp|FX0002|FX0002_FIXT -          fixture_profile      -             2.0e-05   28.1   0.0    2.0e-05   28.1   0.0   1.0   1   0   0   1   1   1   1 Fixture protein 2
+sp|FX0004|FX0004_FIXT -          fixture_profile      -             3.0e-05   28.0   0.0    3.0e-05   28.0   0.0   1.0   1   0   0   1   1   1   1 Fixture protein 4
+#
+# Program:         hmmsearch

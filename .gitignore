@@ -5,11 +5,11 @@
 # LOCATION rather than by the name of any particular run, so a new output file is ignored
 # the day it first appears instead of the day someone remembers to add a line here.
 #
-# Six data files ARE tracked. Five are inputs: the profile HMM under dat/models/, the
-# curated control set under dat/control_set/, and under dat/criteria/ the anchor targets
-# step 4 checks its grid against together with the two files their cells were transcribed
-# from. The sixth is a result: the control set's validation predictions, beside the control
-# set. Every one of them that a rule below would catch is re-included by name.
+# A few data files ARE tracked. Inputs: the profile HMM and its provenance note under
+# dat/models/ and the curated control set under dat/control_set/. Results: the control set's
+# validation predictions, beside the control set, and the figure table under dat/figure/,
+# which the panel is drawn from. And the test fixtures under dat/fixtures/. Every one of them
+# that a rule below would catch is re-included, by name or by its directory.
 
 # ---- generated tables and caches under dat/ ---------------------------------------
 # dat/ is where every run lands. Ignore the tabular and cache formats wholesale; the
@@ -36,20 +36,18 @@ dat/**/*.toml
 # checksums). They are ignored whole rather than by format: the archive is large, several
 # of its files are results, and a rule by format would let a new extension through.
 dat/habitat/
+dat/scan/
+dat/lineage/
+dat/split/
+dat/model/
+dat/results/
 dat/census/
-dat/criteria/*
-# The anchor targets and their two sources are tracked inputs, not tables a run produced:
-# step 4 checks its grid against them, and that check is worth nothing if the file it reads
-# is not in the history. dat/criteria/ is ignored by its contents rather than whole, because
-# git cannot re-include a file whose parent directory is excluded; the deposited criteria
-# file that lands beside them when the data set is unpacked in place stays ignored.
-!dat/criteria/anchor_targets.csv
-!dat/criteria/impl_4.csv
-!dat/criteria/impl_w1.csv
+dat/criteria/
 dat/determinant/
 dat/derived/
 dat/structures/
 dat/MANIFEST.sha256
+dat/README.md
 # A taxonomy dump unpacked anywhere. Nothing tracked here carries this extension.
 *.dmp
 
@@ -72,9 +70,8 @@ dat/omnicrobe_cache/
 dat/background_scan/
 
 # ---- a run that has not passed its gates leaves its output staged -----------------
-# Each step names its own staging directory, and step 5's is _staging_habitat_figure, so
-# the glob has to cover any name a step invents rather than the one name the first step
-# happened to use.
+# Each step names its own staging directory, so the glob has to cover any name a step
+# invents rather than the one name the first step happened to use.
 _staging/
 **/_staging*/
 
@@ -89,21 +86,31 @@ _staging/
 *.stale
 
 # ---- run outputs that land in a figure directory the user names --------------------
-# The figure directory is whatever --figdir / $LNFINDER_FIGDIR points at, so it cannot be
-# ignored by location. These are the names steps 4 and 5 publish, ignored wherever they
-# land. Add -f only for something you have checked is not a result.
-*_source_data.csv
-*caption_values*.csv
-*_provenance.csv
-habitat_robustness.csv
-habitat_sensitivity*.csv
-habitat_sensitivity_table.md
-# Steps 1 and 3 write these under dat/ by default, where the rules above already catch
-# them; named here as well so that relocating a run with --calls / --stats / --summary
-# cannot land a result table somewhere this file does not reach.
+# The figure directory is whatever $LNFINDER_FIGDIR points at, so it cannot be ignored by
+# location. The panel itself is caught by the image rules below; these are the two files
+# step 9 writes beside it, ignored wherever they land. Add -f only for something you have
+# checked is not a result.
+share_figure_values.csv
+share_figure_note.txt
+# These steps write under the data root by default, where the rules above already catch
+# them when it is dat/; named here as well so that relocating a run with --out cannot land a
+# result table somewhere this file does not reach.
 habitat_taxon_calls.csv
-habitat_enrichment*.csv
-habitat_arm_summary.csv
+pool_candidates.tsv
+uniform_scan_hits.csv
+uniform_scan_taxa.csv
+uniform_scan_record.txt
+pool_lineage.csv
+taxon_split.csv
+term_classes.csv
+hypersaline_flag_terms.csv
+split_rows.csv
+# Step 3 keeps its HMMER working files, and the two NCBIfam models it downloads, in
+# <out>/uniform_scan_work/ or wherever --work points. The models are not redistributed
+# (docs/DATA.md section 5), so they are ignored by name wherever they land, as the directory is.
+uniform_scan_work/
+TIGR03074.hmm
+TIGR03075.hmm
 
 # ---- census output, wherever a census was told to land ----------------------------
 # LNFINDER_CENSUS_OUT is yours to choose, and the tabular rules above are anchored to
@@ -111,10 +118,10 @@ habitat_arm_summary.csv
 *.manifest.toml
 census_rebuild_*/
 
-# ---- figures, logs and rendered output ---------------------------------------------
-# figs/ is only the conventional figure directory; the pipeline's figure directory is
-# whatever --figdir names, which is why the output NAMES are ignored above as well.
-figs/
+# ---- logs and rendered output -----------------------------------------------------
+# The figure directory is whatever $LNFINDER_FIGDIR names, so it cannot be ignored by
+# location: the panel is caught by the image rules below and the two files beside it by
+# name, above.
 logs/
 *.log
 nohup.out
@@ -156,6 +163,10 @@ nohup.out
 *.tar.gz
 *.7z
 
+# ---- Python ------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+
 # ---- Julia -------------------------------------------------------------------------
 /Manifest-v*.toml
 *.jl.cov
@@ -180,12 +191,11 @@ desktop.ini
 *.local.toml
 *.local.json
 
-# ---- the environment figure's inputs ----------------------------------------------
-# Three small tables (under 5 KB together) are tracked so scripts/fold_change_figure.jl
-# renders from a bare clone with no data set to hand. They are DERIVED: scripts/
-# prevalence.py and scripts/prevalence_phylum_average.py regenerate them byte-for-byte
-# from <data root>/habitat/, which is how they were made. Everything else the figure
-# step writes stays ignored by the dat/ rules above.
-!dat/figure/prevalence.csv
-!dat/figure/prevalence_phylum_average.csv
-!dat/figure/thermal_options.csv
+# ---- the figure table and the test fixtures -----------------------------------------
+# These come last because a rule above matches each of them, and the last matching rule
+# wins. dat/figure/share_by_setting.csv (under 5 KB) is tracked so scripts/share_figure.jl
+# draws the panel from a bare clone with no data set to hand. It is DERIVED:
+# scripts/results_tables.py writes it from the data set, byte for byte. dat/fixtures/ holds
+# the small tables the test suites read, each fixture set with a note on how it was made.
+!dat/figure/share_by_setting.csv
+!dat/fixtures/**

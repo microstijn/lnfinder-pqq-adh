@@ -15,9 +15,10 @@
     are represented) and it cancels in the contrast. An "all of NCBI taxonomy" pool would
     NOT share it and would manufacture enrichment.
 
-    The `lineage` field is fetched alongside so a PHYLUM-MATCHED background can be built
-    downstream: census taxa are those carrying a PQQ-ADH, so an apparent habitat enrichment
-    could be the protein family's phylogenetic range.
+    The `lineage` field is fetched alongside because carrying a PQQ-ADH follows the protein
+    family's phylogenetic range, so an apparent habitat difference can be taxonomy alone. For
+    a pool taxon outside the census, the phylum it gives is the top rank of the later
+    taxonomy models (scripts/lineage_glmm.jl).
 
     ⚠ UniProt gzips responses even when identity encoding is requested (see
     `ValidateClassifier._http_fetch` in src/validate_classifier.jl); without the defensive

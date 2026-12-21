@@ -50,9 +50,8 @@
     true recall below the bar, so recall.txt also records lower_bound_95, the exact
     one-sided 95 % Clopper-Pearson lower bound of the recovered share, which the acceptance
     table discloses without a bar of its own. The stronger statement, that the background
-    left after the exclusion holds no carrier the prefilter missed, is decided downstream in
-    the habitat analysis on that bound, held to the same recall bar, so a scan can pass its
-    own gate and still leave that statement unlicensed.
+    left after the exclusion holds no carrier the prefilter missed, would rest on that bound
+    and not on the rate, so a scan can pass its own gate and still not support it.
 
     Both sides assign a sequence to an organism by the entry's own TaxID: the OX= token of
     the proteome FASTA on one side, the organism column of the search-space pages on the

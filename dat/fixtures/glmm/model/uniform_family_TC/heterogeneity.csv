@@ -1,0 +1,11 @@
+rule,setting,k,re_or,lo,hi,Q,pQ,I2,tau
+uniform_family_TC,Host-plant,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Terrestrial,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Aquatic,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Anthropogenic,0,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Host-animal,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Hypersaline,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Anoxic,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Thermal,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Cold,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN
+uniform_family_TC,Alkaline,1,NaN,NaN,NaN,NaN,NaN,NaN,NaN

@@ -1,0 +1,23 @@
+[
+ {
+  "taxid": "105",
+  "obtid": "OBT:009010",
+  "obt_object": {
+   "name": "gut"
+  }
+ },
+ {
+  "taxid": "105",
+  "obtid": "OBT:009010",
+  "obt_object": {
+   "name": "gut"
+  }
+ },
+ {
+  "taxid": "105",
+  "obtid": "OBT:009011",
+  "obt_object": {
+   "name": "soil"
+  }
+ }
+]
